@@ -125,6 +125,21 @@ php -S 127.0.0.1:8100 -t public public/index.php
 - Session MCP hanya bisa dipakai oleh pengguna yang membukanya.
 - Token berlaku 24 jam; setelah itu login ulang dan perbarui header di MCP client.
 
+### Mencoba dengan MCP Inspector
+
+Ambil token salah satu role lewat Postman (request **Login sebagai …**), simpan di variabel PowerShell supaya tidak tercatat di riwayat, lalu jalankan Inspector:
+
+```powershell
+$env:ITSD_TOKEN = Read-Host "Token"
+npx @modelcontextprotocol/inspector@2.13.0 --server-url http://127.0.0.1:8100/ --transport http --header "Authorization: Bearer $env:ITSD_TOKEN"
+```
+
+Versi 2.13.0 dipakai karena Inspector terbaru (2.18) mensyaratkan Node `^24.22.1`. Untuk cek cepat tanpa browser, pakai mode CLI:
+
+```powershell
+npx @modelcontextprotocol/inspector@2.13.0 --cli http://127.0.0.1:8100/ --transport http --method tools/list --header "Authorization: Bearer $env:ITSD_TOKEN"
+```
+
 ### Sembilan MCP tools
 
 `tools/list` hanya menampilkan tiga tool sesuai role pemilik token. Argumen memakai nama field API, sedangkan deskripsinya berbahasa Indonesia.
