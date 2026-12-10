@@ -15,7 +15,14 @@ use Stringable;
  */
 final class FileLogger extends AbstractLogger
 {
-    public function __construct(private readonly string $path)
+    /** Urutan level PSR-3, dari paling ringan. */
+    private const LEVELS = ['debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency'];
+
+    /**
+     * @param string $minLevel level terendah yang dicatat. Bawaan "info": log debug SDK memuat
+     *                         argumen tool (isi tiket), jadi tidak ditulis ke file.
+     */
+    public function __construct(private readonly string $path, private readonly string $minLevel = 'info')
     {
         $dir = dirname($this->path);
         if (! is_dir($dir)) {
@@ -28,6 +35,17 @@ final class FileLogger extends AbstractLogger
      */
     public function log($level, string|Stringable $message, array $context = []): void
     {
+        if (array_search((string) $level, self::LEVELS, true) < array_search($this->minLevel, self::LEVELS, true)) {
+            return;
+        }
+
+        // Exception diringkas: pesan dan kelasnya saja, tanpa trace dan argumen
+        foreach ($context as $key => $value) {
+            if ($value instanceof \Throwable) {
+                $context[$key] = get_class($value).': '.$value->getMessage();
+            }
+        }
+
         $line = json_encode([
             'time' => date(DATE_ATOM),
             'level' => (string) $level,

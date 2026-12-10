@@ -9,6 +9,7 @@ use App\Auth\SanctumBearerNormalizer;
 use App\Auth\SanctumTokenValidator;
 use App\Laravel\LaravelApiClient;
 use App\Support\Config;
+use App\Tools\ToolRegistry;
 use Mcp\Server\Server;
 use Mcp\Server\Session\FileSessionLock;
 use Mcp\Server\Session\FileSessionStore;
@@ -27,15 +28,19 @@ use Psr\Log\LoggerInterface;
  *
  *   request ─▶ CORS ─▶ DNS rebinding ─▶ metadata (RFC 9728) ─▶ normalisasi token ─▶ Authorization (token Sanctum) ─▶ MCP handler
  *
- * Tool belum didaftarkan di Task 11; sembilan tool ditambahkan di Task 12 lewat registerTools().
+ * Token divalidasi sekali sebelum server dibangun, supaya hanya tool milik role pengguna yang
+ * didaftarkan (keputusan Task 12). AuthorizationMiddleware memakai hasil validasi yang sama,
+ * dan tetap menjadi penjaga: request tanpa token yang sah tidak pernah sampai ke tool.
  */
 final class McpApplication
 {
     public const SERVER_NAME = 'IT Service Desk MCP';
-    public const SERVER_VERSION = '0.1.0';
+    public const SERVER_VERSION = '0.2.0';
 
     private readonly CurrentUser $currentUser;
     private readonly LaravelApiClient $api;
+    private readonly SanctumTokenValidator $validator;
+    private readonly ProtectedResourceMetadata $metadata;
 
     public function __construct(
         private readonly Config $config,
@@ -44,10 +49,24 @@ final class McpApplication
     ) {
         $this->currentUser = new CurrentUser();
         $this->api = new LaravelApiClient($config->laravelApiUrl, $config->laravelApiTimeout);
+
+        // Laravel adalah penerbit token (Sanctum); MCP Server hanya memvalidasinya
+        $this->metadata = new ProtectedResourceMetadata(
+            resource: $config->publicUrl,
+            authorizationServers: [$config->laravelOrigin()],
+            resourceName: self::SERVER_NAME,
+        );
+        $this->validator = new SanctumTokenValidator($this->api, $this->currentUser, $config->laravelOrigin(), $logger);
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
+        // Validasi awal hanya untuk memilih tool; penolakan tetap dilakukan AuthorizationMiddleware
+        $token = SanctumBearerNormalizer::bearerToken($request);
+        if ($token !== null && $request->getMethod() !== 'OPTIONS') {
+            $this->validator->validate($token);
+        }
+
         $transport = new StreamableHttpTransport($request, middleware: $this->middleware(), logger: $this->logger);
 
         return $this->buildServer()->run($transport);
@@ -58,31 +77,17 @@ final class McpApplication
      */
     private function middleware(): array
     {
-        // Laravel adalah penerbit token (Sanctum); MCP Server hanya memvalidasinya
-        $metadata = new ProtectedResourceMetadata(
-            resource: $this->config->publicUrl,
-            authorizationServers: [$this->config->laravelOrigin()],
-            resourceName: self::SERVER_NAME,
-        );
-
-        $validator = new SanctumTokenValidator(
-            $this->api,
-            $this->currentUser,
-            issuer: $this->config->laravelOrigin(),
-            logger: $this->logger,
-        );
-
         return [
             // Tanpa allowedOrigins: request lintas origin dari browser ditolak
             new CorsMiddleware(),
             // Host yang diizinkan dari MCP_ALLOWED_HOSTS
             new DnsRebindingProtectionMiddleware(allowedHosts: $this->config->allowedHosts),
             // GET /.well-known/oauth-protected-resource, bisa diakses tanpa token
-            new ProtectedResourceMetadataMiddleware($metadata),
+            new ProtectedResourceMetadataMiddleware($this->metadata),
             // Token Sanctum "ID|acak" -> "acak" agar lolos pemeriksaan format token di SDK
             new SanctumBearerNormalizer(),
             // Semua request MCP wajib Bearer token yang lolos GET /auth/me di Laravel
-            new AuthorizationMiddleware($validator, $metadata, logger: $this->logger),
+            new AuthorizationMiddleware($this->validator, $this->metadata, logger: $this->logger),
         ];
     }
 
@@ -90,26 +95,19 @@ final class McpApplication
     {
         $sessionDir = $this->storagePath.'/sessions';
 
-        return Server::builder()
+        $builder = Server::builder()
             ->setServerInfo(self::SERVER_NAME, self::SERVER_VERSION, 'Tiket IT Service Desk sesuai role pengguna yang login.')
             ->setInstructions('Semua aksi dijalankan atas nama pengguna pemilik token. Hak akses ditentukan oleh Laravel, bukan oleh argumen tool.')
             ->setLogger($this->logger)
             // Built-in server PHP menjalankan setiap request di proses baru, jadi session disimpan di file
             ->setSession(new FileSessionStore($sessionDir))
-            ->setSessionLock(new FileSessionLock($sessionDir.'/locks'))
-            ->build();
-    }
+            ->setSessionLock(new FileSessionLock($sessionDir.'/locks'));
 
-    /**
-     * Pengguna terverifikasi untuk request ini (dipakai tool di Task 12).
-     */
-    public function currentUser(): CurrentUser
-    {
-        return $this->currentUser;
-    }
+        // Tanpa pengguna terverifikasi tidak ada tool (request semacam itu ditolak 401 oleh middleware)
+        if ($this->currentUser->has()) {
+            (new ToolRegistry($this->api, $this->currentUser))->register($builder, $this->currentUser->get()->role);
+        }
 
-    public function api(): LaravelApiClient
-    {
-        return $this->api;
+        return $builder->build();
     }
 }

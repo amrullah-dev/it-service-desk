@@ -1,6 +1,6 @@
 # IT Service Desk
 
-Aplikasi internal untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan MCP Server terpisah yang memakai REST API tersebut (kerangka sudah tersedia; sembilan MCP tools sedang dikerjakan).
+Aplikasi internal untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan MCP Server terpisah yang memakai REST API tersebut (sembilan MCP tools).
 
 ## Fitur
 
@@ -46,7 +46,7 @@ it-service-desk/
 │   └── tests/      # Feature test, termasuk tests/Feature/Security
 └── mcp-server/     # MCP Server PHP (Streamable HTTP)
     ├── public/index.php  # Entry point HTTP
-    └── src/              # Auth (validasi token), Laravel (client REST API), Support
+    └── src/              # Auth (validasi token), Laravel (client REST API), Tools (9 tool), Support
 ```
 
 ## Menjalankan secara lokal
@@ -124,6 +124,24 @@ php -S 127.0.0.1:8100 -t public public/index.php
 - Request tanpa token, dengan token salah atau kedaluwarsa, atau milik akun nonaktif dibalas `401`.
 - Session MCP hanya bisa dipakai oleh pengguna yang membukanya.
 - Token berlaku 24 jam; setelah itu login ulang dan perbarui header di MCP client.
+
+### Sembilan MCP tools
+
+`tools/list` hanya menampilkan tiga tool sesuai role pemilik token. Argumen memakai nama field API, sedangkan deskripsinya berbahasa Indonesia.
+
+| Role | Tool | Fungsi |
+| --- | --- | --- |
+| Employee | `buat_tiket` | Membuat tiket (`category` boleh berupa nama kategori) |
+| Employee | `daftar_tiket_saya` | Daftar tiket sendiri; isi `ticket_id` untuk detail |
+| Employee | `kelola_tiket_saya` | `action` `update` (field yang tidak diisi tetap) atau `cancel`, selama tiket masih `open` |
+| Technician | `daftar_tiket_teknisi` | Daftar tiket yang ditugaskan; isi `ticket_id` untuk detail dengan catatan internal |
+| Technician | `update_penanganan_tiket` | `action` `start` atau `note` (catatan internal) |
+| Technician | `selesaikan_tiket` | Menyelesaikan tiket `in_progress` dengan `resolution_note` |
+| Manager | `monitoring_tiket` | Pencarian dan filter seluruh tiket; isi `ticket_id` untuk detail |
+| Manager | `kelola_penugasan_tiket` | `action` `list_technicians` atau `assign` (`note` wajib saat mengganti Technician) |
+| Manager | `laporan_service_desk` | Laporan per status, prioritas, kategori, dan performa Technician (`from`/`to` YYYY-MM-DD) |
+
+Penolakan dari Laravel (403, 404, 422) dikembalikan sebagai hasil tool berstatus error dengan pesan Laravel, misalnya `[404] Data tidak ditemukan.`
 
 ## REST API v1
 

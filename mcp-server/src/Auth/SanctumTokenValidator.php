@@ -21,6 +21,15 @@ use Psr\Log\NullLogger;
  */
 final class SanctumTokenValidator implements AuthorizationTokenValidatorInterface
 {
+    /**
+     * Hasil validasi dalam request ini, dikunci dengan hash token. McpApplication memvalidasi
+     * lebih dulu (untuk memilih tool sesuai role), lalu AuthorizationMiddleware memakai hasil
+     * yang sama tanpa memanggil /auth/me lagi. Objek ini dibuat baru di setiap request.
+     *
+     * @var array<string, AuthorizationResult>
+     */
+    private array $results = [];
+
     public function __construct(
         private readonly LaravelApiClient $api,
         private readonly CurrentUser $currentUser,
@@ -30,6 +39,11 @@ final class SanctumTokenValidator implements AuthorizationTokenValidatorInterfac
     }
 
     public function validate(#[\SensitiveParameter] string $accessToken): AuthorizationResult
+    {
+        return $this->results[hash('sha256', $accessToken)] ??= $this->check($accessToken);
+    }
+
+    private function check(#[\SensitiveParameter] string $accessToken): AuthorizationResult
     {
         try {
             $response = $this->api->request('GET', 'auth/me', $accessToken);

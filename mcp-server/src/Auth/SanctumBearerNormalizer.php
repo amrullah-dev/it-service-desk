@@ -21,13 +21,30 @@ final class SanctumBearerNormalizer implements MiddlewareInterface
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        return $handler->handle(self::normalize($request));
+    }
+
+    /**
+     * Hanya bentuk persis "Bearer <angka>|<token>" yang diubah; header lain diteruskan apa adanya.
+     */
+    public static function normalize(ServerRequestInterface $request): ServerRequestInterface
+    {
         $header = $request->getHeaderLine('Authorization');
 
-        // Hanya bentuk persis "Bearer <angka>|<token>"; header lain diteruskan tanpa perubahan
         if (preg_match('/^Bearer +\d+\|(\S+)$/i', $header, $matches)) {
-            $request = $request->withHeader('Authorization', 'Bearer '.$matches[1]);
+            return $request->withHeader('Authorization', 'Bearer '.$matches[1]);
         }
 
-        return $handler->handle($request);
+        return $request;
+    }
+
+    /**
+     * Token Bearer dari request yang sudah dinormalisasi, atau null bila tidak ada.
+     */
+    public static function bearerToken(ServerRequestInterface $request): ?string
+    {
+        return preg_match('/^Bearer +(\S+)$/i', self::normalize($request)->getHeaderLine('Authorization'), $matches)
+            ? $matches[1]
+            : null;
     }
 }
