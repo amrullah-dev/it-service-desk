@@ -1,0 +1,1364 @@
+{
+    "info": {
+        "name": "IT Service Desk API v1",
+        "description": "Collection REST API v1 IT Service Desk (Laravel Sanctum).\n\nCara pakai:\n1. Import juga file environment, pilih environment `IT Service Desk Local`.\n2. Isi variabel `manager_password` dan `sample_password` di environment (nilai dari SEED_MANAGER_PASSWORD / SEED_SAMPLE_PASSWORD di .env). Jangan commit nilainya.\n3. Jalankan salah satu request di folder Auth. Token tersimpan otomatis.\n4. Jalankan request di folder role yang sama dengan akun yang login.\n\nVariabel `ticket_id`, `category_id`, `user_id` terisi otomatis dari respons create; `technician_id` dari daftar Technician. Ubah manual bila perlu.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{token}}",
+                "type": "string"
+            }
+        ]
+    },
+    "item": [
+        {
+            "name": "Auth",
+            "description": "Login, profil, dan logout.",
+            "item": [
+                {
+                    "name": "Login sebagai Employee",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{employee_email}}\",\n    \"password\": \"{{sample_password}}\",\n    \"device_name\": \"postman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "description": "Token otomatis disimpan ke variabel environment `token` (berlaku 24 jam). Rate limit: 5 kali gagal → tunggu 60 detik."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (pm.response.code === 200 && json.data && json.data.token) {",
+                                    "    pm.environment.set('token', json.data.token);",
+                                    "    console.log('Token tersimpan untuk role: ' + json.data.user.role);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login sebagai Technician",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{technician_email}}\",\n    \"password\": \"{{sample_password}}\",\n    \"device_name\": \"postman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "description": "Token otomatis disimpan ke variabel environment `token` (berlaku 24 jam). Rate limit: 5 kali gagal → tunggu 60 detik."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (pm.response.code === 200 && json.data && json.data.token) {",
+                                    "    pm.environment.set('token', json.data.token);",
+                                    "    console.log('Token tersimpan untuk role: ' + json.data.user.role);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Login sebagai Manager",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"{{manager_email}}\",\n    \"password\": \"{{manager_password}}\",\n    \"device_name\": \"postman\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "description": "Token otomatis disimpan ke variabel environment `token` (berlaku 24 jam). Rate limit: 5 kali gagal → tunggu 60 detik."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (pm.response.code === 200 && json.data && json.data.token) {",
+                                    "    pm.environment.set('token', json.data.token);",
+                                    "    console.log('Token tersimpan untuk role: ' + json.data.user.role);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Profil saya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/me",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "me"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout (cabut token aktif)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/auth/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "if (pm.response.code === 200) { pm.environment.set('token', ''); }"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Shared (semua role)",
+            "description": "Hak lihat tiket tetap dicek per role: tiket di luar akses → 404.",
+            "item": [
+                {
+                    "name": "Kategori aktif",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/categories/active",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "categories",
+                                "active"
+                            ]
+                        }
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (pm.response.code < 300 && json.data && json.data[0].id !== undefined) {",
+                                    "    pm.environment.set('category_id', String(json.data[0].id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Komentar tiket",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/tickets/{{ticket_id}}/comments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "tickets",
+                                "{{ticket_id}}",
+                                "comments"
+                            ]
+                        },
+                        "description": "Employee hanya melihat komentar publik."
+                    }
+                },
+                {
+                    "name": "Riwayat aktivitas tiket",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/tickets/{{ticket_id}}/activities",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "tickets",
+                                "{{ticket_id}}",
+                                "activities"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Employee",
+            "description": "Login sebagai Employee dulu. Tiket milik orang lain → 404.",
+            "item": [
+                {
+                    "name": "Daftar tiket saya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/tickets?per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "tickets"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "open",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                },
+                                {
+                                    "key": "page",
+                                    "value": "1",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "status: open|assigned|in_progress|resolved|cancelled. per_page maks 50."
+                    }
+                },
+                {
+                    "name": "Buat tiket",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/tickets",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "tickets"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Printer lantai 2 macet\",\n    \"description\": \"Kertas tersangkut dan lampu error berkedip.\",\n    \"category_id\": \"{{category_id}}\",\n    \"priority\": \"high\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "priority: low|medium|high|critical. Lampiran tidak didukung lewat API. ticket_id otomatis tersimpan."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (pm.response.code < 300 && json.data && json.data.id !== undefined) {",
+                                    "    pm.environment.set('ticket_id', String(json.data.id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Detail tiket",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/tickets/{{ticket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "tickets",
+                                "{{ticket_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Ubah tiket",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/tickets/{{ticket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "tickets",
+                                "{{ticket_id}}"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"title\": \"Printer lantai 2 macet (update)\",\n    \"description\": \"Sudah dicoba restart, masih error.\",\n    \"category_id\": \"{{category_id}}\",\n    \"priority\": \"critical\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Hanya bisa saat status masih open (selain itu 403)."
+                    }
+                },
+                {
+                    "name": "Batalkan tiket",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/tickets/{{ticket_id}}/cancel",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "cancel"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Tambah komentar",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/tickets/{{ticket_id}}/comments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "comments"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"message\": \"Mohon segera dicek, dipakai untuk rapat.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Technician",
+            "description": "Login sebagai Technician dulu. Hanya tiket yang sedang ditugaskan kepadanya (selain itu 404).",
+            "item": [
+                {
+                    "name": "Daftar tiket tugas saya",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets?per_page=15",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "assigned",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "per_page",
+                                    "value": "15"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Detail tiket",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets/{{ticket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets",
+                                "{{ticket_id}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mulai kerjakan (start)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets/{{ticket_id}}/handling",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "handling"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"action\": \"start\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "assigned → in_progress."
+                    }
+                },
+                {
+                    "name": "Catatan penanganan (note)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets/{{ticket_id}}/handling",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "handling"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"action\": \"note\",\n    \"note\": \"Roller printer diganti.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Membuat catatan internal (201)."
+                    }
+                },
+                {
+                    "name": "Selesaikan tiket (resolve)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets/{{ticket_id}}/resolve",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "resolve"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"resolution_note\": \"Roller diganti, printer normal kembali.\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Komentar publik",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets/{{ticket_id}}/comments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "comments"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"message\": \"Sedang menuju lokasi.\",\n    \"is_internal\": false\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Catatan internal",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/technician/tickets/{{ticket_id}}/comments",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "technician",
+                                "tickets",
+                                "{{ticket_id}}",
+                                "comments"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"message\": \"Kemungkinan perlu ganti fuser.\",\n    \"is_internal\": true\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Tidak terlihat oleh Employee."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Manager",
+            "description": "Login sebagai Manager dulu.",
+            "item": [
+                {
+                    "name": "Tiket",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "Daftar semua tiket",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/tickets?per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "tickets"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "printer",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "status",
+                                            "value": "open",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "priority",
+                                            "value": "high",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "category_id",
+                                            "value": "{{category_id}}",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "technician",
+                                            "value": "none",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                },
+                                "description": "technician: none (belum ditugaskan) atau ID Technician."
+                            }
+                        },
+                        {
+                            "name": "Detail tiket (dengan riwayat penugasan)",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/tickets/{{ticket_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "tickets",
+                                        "{{ticket_id}}"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Tugaskan / alihkan tiket",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/tickets/{{ticket_id}}/assign",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "tickets",
+                                        "{{ticket_id}}",
+                                        "assign"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"technician_id\": \"{{technician_id}}\",\n    \"note\": \"Tolong prioritaskan.\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "note wajib saat mengalihkan (reassign), opsional saat penugasan pertama."
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Daftar Technician",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/manager/technicians?active=1",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "manager",
+                                "technicians"
+                            ],
+                            "query": [
+                                {
+                                    "key": "active",
+                                    "value": "1"
+                                }
+                            ]
+                        },
+                        "description": "technician_id otomatis diisi Technician pertama."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const json = pm.response.json();",
+                                    "if (pm.response.code < 300 && json.data && json.data[0].id !== undefined) {",
+                                    "    pm.environment.set('technician_id', String(json.data[0].id));",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Laporan",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/manager/reports",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "manager",
+                                "reports"
+                            ],
+                            "query": [
+                                {
+                                    "key": "from",
+                                    "value": "2026-12-01",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "to",
+                                    "value": "2026-12-31",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "Format tanggal Y-m-d."
+                    }
+                },
+                {
+                    "name": "Kategori",
+                    "description": "DELETE menghapus jika belum dipakai tiket, selain itu menonaktifkan.",
+                    "item": [
+                        {
+                            "name": "Daftar kategori",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/categories?per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "categories"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Buat kategori",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/categories",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "categories"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Kategori Uji Postman\",\n    \"description\": \"Dibuat dari Postman\",\n    \"is_active\": true\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "const json = pm.response.json();",
+                                            "if (pm.response.code < 300 && json.data && json.data.id !== undefined) {",
+                                            "    pm.environment.set('category_id', String(json.data.id));",
+                                            "}"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Ubah kategori",
+                            "request": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/categories/{{category_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "categories",
+                                        "{{category_id}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Kategori Uji Postman (ubah)\",\n    \"description\": \"Diubah dari Postman\",\n    \"is_active\": true\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Hapus / nonaktifkan kategori",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/categories/{{category_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "categories",
+                                        "{{category_id}}"
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Pengguna",
+                    "description": "Hanya akun Employee/Technician. Akun Manager atau yang sudah dihapus → 404.",
+                    "item": [
+                        {
+                            "name": "Daftar pengguna",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/users?per_page=15",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "users"
+                                    ],
+                                    "query": [
+                                        {
+                                            "key": "q",
+                                            "value": "",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "role",
+                                            "value": "technician",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "status",
+                                            "value": "active",
+                                            "disabled": true
+                                        },
+                                        {
+                                            "key": "per_page",
+                                            "value": "15"
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Buat pengguna",
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/users",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "users"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Pengguna Uji Postman\",\n    \"email\": \"postman.test@itservicedesk.test\",\n    \"role\": \"employee\",\n    \"password\": \"GantiPassword123\",\n    \"password_confirmation\": \"GantiPassword123\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "role: employee|technician. Password minimal 8 karakter; ganti contoh ini."
+                            },
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "const json = pm.response.json();",
+                                            "if (pm.response.code < 300 && json.data && json.data.id !== undefined) {",
+                                            "    pm.environment.set('user_id', String(json.data.id));",
+                                            "}"
+                                        ]
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Detail pengguna",
+                            "request": {
+                                "method": "GET",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/users/{{user_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "users",
+                                        "{{user_id}}"
+                                    ]
+                                }
+                            }
+                        },
+                        {
+                            "name": "Ubah pengguna",
+                            "request": {
+                                "method": "PUT",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/users/{{user_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "users",
+                                        "{{user_id}}"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"name\": \"Pengguna Uji Postman (ubah)\",\n    \"email\": \"postman.test@itservicedesk.test\",\n    \"role\": \"employee\"\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "description": "password opsional saat ubah (isi + password_confirmation untuk reset)."
+                            }
+                        },
+                        {
+                            "name": "Aktifkan / nonaktifkan",
+                            "request": {
+                                "method": "PATCH",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    },
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/users/{{user_id}}/status",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "users",
+                                        "{{user_id}}",
+                                        "status"
+                                    ]
+                                },
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"is_active\": false\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Hapus pengguna (soft delete)",
+                            "request": {
+                                "method": "DELETE",
+                                "header": [
+                                    {
+                                        "key": "Accept",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "url": {
+                                    "raw": "{{base_url}}/manager/users/{{user_id}}",
+                                    "host": [
+                                        "{{base_url}}"
+                                    ],
+                                    "path": [
+                                        "manager",
+                                        "users",
+                                        "{{user_id}}"
+                                    ]
+                                },
+                                "description": "Ditolak (422) jika masih ada tiket aktif."
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

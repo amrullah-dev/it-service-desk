@@ -1,0 +1,1101 @@
+/* Tailwind CSS v4: memuat seluruh utilitas Tailwind */
+@import 'tailwindcss';
+
+/* Lokasi file yang dipindai Tailwind untuk mencari class yang dipakai */
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.vue";
+
+/* ------------------------------------------------------------------
+   Design token — mengikuti "IT Service Desk — Enterprise Design System"
+   (contoh-desain/it_service_desk_design_system.md): Light Glassmorphism.
+   Latar gradasi aurora, permukaan kaca putih semi-transparan dengan blur,
+   sudut 20–24px untuk kartu, 12px untuk kontrol, tombol berbentuk pil.
+   Deep navy untuk aksi utama dan menu aktif, slate untuk teks sekunder.
+   Font di-host sendiri (lihat resources/js/app.js).
+   ------------------------------------------------------------------ */
+@theme {
+    --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+    --font-mono: 'Source Code Pro', ui-monospace, SFMono-Regular, Consolas, monospace;
+    /* Judul halaman, judul kartu, dan angka KPI */
+    --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', ui-sans-serif, sans-serif;
+
+    --color-primary: #172554;
+    --color-primary-hover: #1e3a8a;
+    --color-secondary: #475569;
+    --color-background: #f8fafc;
+    --color-surface: #ffffff;
+    --color-surface-container: #f1f5f9;
+    --color-on-surface: #0f172a;
+    --color-on-surface-container: #334155;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
+    --color-muted: #526075;
+
+    --color-accent: #3b82f6;
+    --color-accent-container: #eff6ff;
+    --color-on-accent-container: #1d4ed8;
+
+    --color-success: #0f7a36;
+    --color-success-container: #f0fdf4;
+    --color-on-success-container: #15803d;
+    --color-warning: #9e5404;
+    --color-warning-container: #fffbeb;
+    --color-on-warning-container: #b45309;
+    --color-danger: #dc2626;
+    --color-danger-container: #fef2f2;
+    --color-on-danger-container: #b91c1c;
+
+    /* Status tiket */
+    --color-status-open-bg: #eff6ff;
+    --color-status-open-text: #1d4ed8;
+    --color-status-open-border: #bfdbfe;
+    --color-status-assigned-bg: #f5f3ff;
+    --color-status-assigned-text: #6d28d9;
+    --color-status-assigned-border: #ddd6fe;
+    --color-status-progress-bg: #fffbeb;
+    --color-status-progress-text: #b45309;
+    --color-status-progress-border: #fde68a;
+    --color-status-resolved-bg: #f0fdf4;
+    --color-status-resolved-text: #15803d;
+    --color-status-resolved-border: #bbf7d0;
+    --color-status-cancelled-bg: #f1f5f9;
+    --color-status-cancelled-text: #475569;
+    --color-status-cancelled-border: #cbd5e1;
+
+    /* Prioritas tiket */
+    --color-priority-low-bg: #f1f5f9;
+    --color-priority-low-text: #475569;
+    --color-priority-medium-bg: #eff6ff;
+    --color-priority-medium-text: #1d4ed8;
+    --color-priority-high-bg: #fff7ed;
+    --color-priority-high-text: #c2410c;
+    --color-priority-critical-bg: #fef2f2;
+    --color-priority-critical-text: #b91c1c;
+
+    /* Bayangan sangat tipis untuk kontrol; bayangan lembut menyebar untuk permukaan kaca */
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-glass: 0 8px 32px rgba(15, 23, 42, 0.06);
+}
+
+/* Permukaan kaca: putih 70%, blur, garis putih tipis, bayangan lembut.
+   Didefinisikan sebagai utility agar bisa dipakai lewat @apply di komponen. */
+@utility glass {
+    background-color: rgb(255 255 255 / 0.7);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgb(255 255 255 / 0.8);
+    box-shadow: var(--shadow-glass);
+}
+/* Kaca lebih pekat untuk elemen yang melayang di atas konten (dropdown, toast, modal, drawer) */
+@utility glass-strong {
+    background-color: rgb(255 255 255 / 0.92);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 16px 48px rgba(15, 23, 42, 0.12);
+}
+/* Latar aurora: gradasi slate lembut dengan semburat biru muda */
+@utility aurora {
+    background-color: #f4f7fb;
+    background-image:
+        radial-gradient(at 15% 10%, rgba(219, 234, 254, 0.75) 0px, transparent 55%),
+        radial-gradient(at 85% 90%, rgba(226, 232, 240, 0.7) 0px, transparent 55%),
+        linear-gradient(135deg, #f8fafc 0%, #eef2f8 50%, #f1f5f9 100%);
+    background-attachment: fixed;
+}
+
+/* ------------------------------------------------------------------
+   Dasar
+   ------------------------------------------------------------------ */
+@layer base {
+    html {
+        @apply aurora text-on-surface antialiased;
+    }
+
+    /* Fokus keyboard selalu terlihat: cincin biru aksen */
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-accent;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
+}
+
+/* ------------------------------------------------------------------
+   Komponen. Class ini dipakai di Blade agar markup tetap ringkas
+   dan gaya terpusat di file CSS, bukan tersebar di view.
+   ------------------------------------------------------------------ */
+@layer components {
+    /* ============ Kerangka aplikasi: sidebar 240px + kolom utama ============ */
+    .app-body {
+        @apply min-h-screen aurora;
+    }
+    /* Desktop: sidebar dan top bar melayang 16px dari tepi layar */
+    .app-shell {
+        @apply flex min-h-screen min-w-0 flex-col lg:pt-4 lg:pr-4 lg:pl-[17rem];
+    }
+
+    /* Sidebar kaca. Di layar kecil menjadi drawer. */
+    .sidebar {
+        @apply glass fixed inset-y-0 left-0 z-40 flex w-60 -translate-x-full flex-col justify-between
+            transition-transform duration-[180ms] lg:inset-y-4 lg:left-4 lg:translate-x-0 lg:rounded-3xl;
+    }
+    [data-sidebar-open] .sidebar {
+        @apply glass-strong translate-x-0;
+    }
+    .sidebar-brand {
+        @apply flex h-16 items-center gap-2.5 border-b border-border/60 px-5;
+    }
+    .sidebar-mark {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-sm;
+    }
+    .sidebar-mark svg {
+        @apply size-[18px];
+    }
+    .sidebar-name {
+        @apply font-display text-sm font-semibold tracking-[-0.1px] text-on-surface;
+    }
+    .sidebar-nav {
+        @apply flex flex-col gap-1.5 overflow-y-auto p-4;
+    }
+    .sidebar-group-label {
+        @apply px-3 pt-3 pb-1.5 text-[11px] leading-4 font-medium tracking-wider text-muted uppercase first:pt-1.5;
+    }
+    .sidebar-link {
+        @apply flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-secondary transition-colors
+            duration-[120ms] hover:bg-white/80 hover:text-on-surface;
+    }
+    .sidebar-link svg {
+        @apply size-[18px] shrink-0;
+    }
+    .sidebar-link.is-active {
+        @apply bg-primary text-white shadow-sm hover:bg-primary hover:text-white;
+    }
+
+    /* Blok pengguna di bawah sidebar */
+    .sidebar-user {
+        @apply flex items-center justify-between gap-2 border-t border-border/60 p-4;
+    }
+    .sidebar-user-info {
+        @apply flex min-w-0 items-center gap-2.5;
+    }
+    .avatar {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface
+            text-xs font-medium text-primary;
+    }
+    .sidebar-user-name {
+        @apply truncate text-xs font-medium text-on-surface;
+    }
+    .sidebar-user-role {
+        @apply truncate text-[11px] leading-4 font-medium text-secondary;
+    }
+    .icon-button {
+        @apply inline-flex items-center justify-center rounded-full p-1.5 text-secondary hover:bg-white
+            hover:text-on-surface;
+    }
+    .icon-button svg {
+        @apply size-[18px];
+    }
+
+    .sidebar-backdrop {
+        @apply fixed inset-0 z-30 hidden bg-on-surface/30 lg:hidden;
+    }
+    [data-sidebar-open] .sidebar-backdrop {
+        @apply block;
+    }
+
+    /* Top bar 64px: breadcrumb di kiri, pengguna di kanan */
+    .topbar {
+        @apply glass sticky top-0 z-20 flex h-16 items-center justify-between px-4 lg:top-4 lg:rounded-[20px] lg:px-6;
+    }
+    .topbar-left {
+        @apply flex min-w-0 items-center gap-2;
+    }
+    .topbar-menu {
+        @apply rounded-xl border border-border bg-white/80 p-2 text-secondary hover:bg-surface lg:hidden;
+    }
+    .topbar-menu svg {
+        @apply size-5;
+    }
+    .breadcrumb {
+        @apply flex min-w-0 items-center gap-1.5 text-sm;
+    }
+    .breadcrumb-root {
+        @apply text-[13px] text-secondary;
+    }
+    .breadcrumb svg {
+        @apply size-4 shrink-0 text-muted;
+    }
+    .breadcrumb-current {
+        @apply truncate font-medium text-on-surface;
+    }
+    .topbar-right {
+        @apply flex items-center gap-2;
+    }
+
+    /* ============ Lonceng notifikasi ============ */
+    .notif {
+        @apply relative;
+    }
+    .notif-button {
+        @apply relative flex size-9 items-center justify-center rounded-full border border-border bg-white/80 text-secondary
+            transition-colors duration-[120ms] hover:bg-surface hover:text-on-surface;
+    }
+    .notif-button[aria-expanded='true'] {
+        @apply bg-surface text-on-surface;
+    }
+    .notif-button svg {
+        @apply size-5;
+    }
+    .notif-badge {
+        @apply absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full
+            bg-danger px-1 text-[10px] leading-none font-semibold text-white ring-2 ring-surface;
+    }
+    .notif-badge.is-bumped {
+        animation: badge-bump 400ms ease-out;
+    }
+    .notif-panel {
+        @apply glass-strong absolute top-12 right-0 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl;
+    }
+    .notif-panel-header {
+        @apply flex items-center justify-between border-b border-border/70 px-4 py-3;
+    }
+    .notif-panel-title {
+        @apply font-display text-sm font-semibold text-on-surface;
+    }
+    .notif-list {
+        @apply max-h-96 overflow-y-auto;
+    }
+    .notif-list > li + li,
+    .notif-page-list > li + li {
+        @apply border-t border-border/70;
+    }
+    .notif-item {
+        @apply flex w-full items-start gap-3 px-4 py-3 text-left transition-colors duration-[120ms] hover:bg-white/80;
+    }
+    .notif-item.is-unread {
+        @apply bg-accent/5 hover:bg-accent/10;
+    }
+    .notif-dot {
+        @apply mt-1.5 size-2 shrink-0 rounded-full bg-transparent;
+    }
+    .notif-item.is-unread .notif-dot {
+        @apply bg-accent;
+    }
+    .notif-body {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+    .notif-title {
+        @apply text-sm font-medium text-on-surface;
+    }
+    .notif-message {
+        @apply text-[13px] text-secondary;
+    }
+    .notif-time {
+        @apply text-xs text-muted;
+    }
+    .notif-empty {
+        @apply px-4 py-8 text-center text-sm text-muted;
+    }
+    .notif-panel-footer {
+        @apply block border-t border-border/70 bg-white/50 px-4 py-2.5 text-center text-[13px] font-medium
+            text-on-accent-container hover:underline;
+    }
+
+    .topbar-user {
+        @apply inline-flex items-center gap-2 rounded-full border border-border bg-white/80 py-1.5 pr-3 pl-1.5;
+    }
+    .topbar-user .avatar {
+        @apply size-6 border-0 bg-primary text-[11px] text-white;
+    }
+    .topbar-user-name {
+        @apply hidden text-xs font-medium text-on-surface sm:inline;
+    }
+
+    .app-main {
+        @apply mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 lg:px-0 lg:py-6;
+    }
+
+    /* ============ Judul halaman ============ */
+    /* Judul halaman di dalam kartu kaca */
+    .page-header {
+        @apply glass flex flex-col justify-between gap-4 rounded-3xl p-6 sm:flex-row sm:items-center;
+    }
+    .page-title {
+        @apply font-display text-2xl leading-8 font-semibold tracking-[-0.4px] text-on-surface;
+    }
+    .page-subtitle {
+        @apply mt-1 text-[13px] leading-5 text-secondary;
+    }
+    .page-back {
+        @apply mb-2 flex w-fit items-center gap-1 text-[13px] font-medium text-secondary hover:text-on-surface;
+    }
+
+    /* ============ Kartu dan panel ============ */
+    .card {
+        @apply glass rounded-3xl p-6;
+    }
+    .card-form {
+        @apply w-full max-w-3xl;
+    }
+    /* Halaman form (tambah/edit tiket, akun, kategori): seluruh isi halaman
+       (judul, pesan, kartu) dibatasi selebar kartu form dan diletakkan di tengah,
+       supaya judul tetap sejajar dengan kartunya. */
+    .app-main:has(> .card-form) {
+        @apply max-w-3xl;
+    }
+    .card-title {
+        @apply font-display text-xl font-semibold tracking-[-0.3px] text-on-surface;
+    }
+    .card-subtitle {
+        @apply mt-1 text-[13px] text-secondary;
+    }
+    .section-title {
+        @apply mb-3 font-display text-sm font-semibold tracking-[-0.1px] text-on-surface;
+    }
+    .section-header {
+        @apply flex items-center justify-between gap-4;
+    }
+    .section-heading {
+        @apply font-display text-base font-semibold tracking-[-0.2px] text-on-surface;
+    }
+
+    /* Panel berisi tabel: header dengan judul + deskripsi + tautan */
+    .panel {
+        @apply glass overflow-hidden rounded-3xl;
+    }
+    .panel-header {
+        @apply flex items-center justify-between gap-4 border-b border-border/70 px-6 py-4;
+    }
+    .panel-subtitle {
+        @apply text-[13px] text-secondary;
+    }
+    .panel-link {
+        @apply shrink-0 text-sm font-medium text-on-accent-container hover:underline;
+    }
+    .panel .table-wrapper {
+        @apply rounded-none border-0 bg-transparent shadow-none backdrop-blur-none;
+    }
+
+    /* ============ Kartu ringkasan (KPI) ============ */
+    .kpi-grid {
+        @apply grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4;
+    }
+    .kpi-grid.kpi-grid-5 {
+        @apply lg:grid-cols-5;
+    }
+    .kpi-grid.kpi-grid-3 {
+        @apply lg:grid-cols-3;
+    }
+    .kpi {
+        @apply glass block rounded-[20px] p-6;
+    }
+    a.kpi {
+        @apply transition-colors duration-[120ms] hover:bg-white/90;
+    }
+    .kpi-head {
+        @apply mb-2 flex items-center justify-between text-secondary;
+    }
+    /* Ikon di dalam lingkaran berwarna sesuai status */
+    .kpi-head svg {
+        @apply size-8 rounded-full bg-surface p-[7px];
+    }
+    .kpi-label {
+        @apply text-xs font-medium tracking-[0.1px] text-secondary;
+    }
+    .kpi-body {
+        @apply flex items-baseline gap-2;
+    }
+    .kpi-value {
+        @apply font-display text-2xl leading-8 font-semibold tracking-[-0.4px] text-on-surface tabular-nums;
+    }
+    .kpi-caption {
+        @apply text-[13px] text-secondary;
+    }
+    .kpi-open .kpi-head svg {
+        @apply bg-status-open-bg text-status-open-text;
+    }
+    .kpi-assigned .kpi-head svg {
+        @apply bg-status-assigned-bg text-status-assigned-text;
+    }
+    .kpi-in_progress .kpi-head svg {
+        @apply bg-status-progress-bg text-status-progress-text;
+    }
+    .kpi-resolved .kpi-head svg {
+        @apply bg-status-resolved-bg text-status-resolved-text;
+    }
+    .kpi-cancelled .kpi-head svg {
+        @apply bg-status-cancelled-bg text-status-cancelled-text;
+    }
+
+    /* ============ Teks ============ */
+    .text-muted {
+        @apply text-secondary;
+    }
+    .link {
+        @apply font-medium text-on-accent-container hover:underline;
+    }
+    .detail-text {
+        @apply text-sm leading-[22px] text-on-surface-container;
+    }
+
+    /* Nomor tiket: monospace navy */
+    .ticket-no {
+        @apply font-mono text-xs font-medium text-primary tabular-nums hover:underline;
+    }
+    .ticket-no-chip {
+        @apply rounded-lg border border-border bg-white/80 px-2.5 py-0.5 font-mono text-xs font-medium
+            text-primary tabular-nums;
+    }
+
+    /* ============ Tombol ============ */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2 text-sm font-medium
+            transition-colors duration-[120ms] disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-primary svg,
+    .btn-secondary svg,
+    .btn-danger svg {
+        @apply size-[18px];
+    }
+    .btn-primary {
+        @apply bg-primary text-white shadow-sm hover:bg-primary-hover;
+    }
+    .btn-secondary {
+        @apply border border-border bg-white/80 text-on-surface hover:bg-surface;
+    }
+    .btn-danger {
+        @apply border border-border bg-white/80 text-danger hover:bg-danger-container;
+    }
+    .btn-link {
+        @apply text-sm font-medium text-secondary hover:text-on-surface hover:underline;
+    }
+    .btn-sm {
+        @apply px-3.5 py-1.5 text-xs;
+    }
+    .btn-block {
+        @apply w-full;
+    }
+
+    /* ============ Form ============ */
+    .form {
+        @apply mt-6 flex flex-col gap-6;
+    }
+    .form-group {
+        @apply flex flex-col;
+    }
+    .form-label {
+        @apply mb-1.5 block text-sm font-medium text-on-surface;
+    }
+    /* Bintang merah otomatis untuk kolom wajib: muncul jika label dan input/select/textarea
+       ber-atribut required berada dalam elemen induk yang sama. Teks alternatif '' agar
+       pembaca layar tidak membaca "bintang" (atribut required sudah diumumkan sendiri). */
+    :is(div, .form-group):has(> :required, > .auth-password > :required) > .form-label::after {
+        content: ' *' / '';
+        @apply font-semibold text-danger;
+    }
+    .form-required-note {
+        @apply text-[13px] text-secondary;
+    }
+    .form-required-note span {
+        @apply font-semibold text-danger;
+    }
+
+    .form-input {
+        @apply block w-full rounded-xl border border-border bg-white/80 px-3.5 py-2 text-sm text-on-surface shadow-xs
+            placeholder:text-muted focus:border-accent focus:bg-surface focus:ring-1 focus:ring-accent focus:outline-none;
+    }
+    .form-input.is-invalid {
+        @apply border-danger focus:border-danger focus:ring-danger;
+    }
+    .form-error {
+        @apply mt-1.5 text-[13px] text-on-danger-container;
+    }
+    .form-hint {
+        @apply mt-1 mb-1.5 text-[13px] text-secondary;
+    }
+    .form-grid {
+        @apply grid gap-6 sm:grid-cols-2;
+    }
+    .form-file {
+        @apply block w-full rounded-md border border-dashed border-border-strong bg-background p-3 text-sm
+            text-secondary file:mr-4 file:rounded-md file:border file:border-border file:bg-surface file:px-3
+            file:py-1.5 file:text-sm file:font-medium file:text-on-surface hover:file:bg-surface-container;
+    }
+    .form-checkbox {
+        @apply flex items-center gap-2 text-sm text-on-surface;
+    }
+    .form-checkbox input {
+        @apply size-4 rounded border-border-strong accent-primary;
+    }
+    .form-actions {
+        @apply flex items-center justify-end gap-2 border-t border-border/70 pt-6;
+    }
+
+    /* ============ Syarat hapus akun ============ */
+    .blocker-title {
+        @apply mt-4 mb-2 text-xs font-semibold tracking-wide text-secondary uppercase;
+    }
+    .blocker-list {
+        @apply space-y-2 text-sm;
+    }
+    .blocker-list > li {
+        @apply flex flex-wrap items-center gap-2;
+    }
+    .blocker-ticket-title {
+        @apply w-full truncate text-muted;
+    }
+
+    /* ============ Notifikasi popup (toast) ============ */
+    /* Atas tengah, tepat di bawah top bar (64px) */
+    .toast-stack {
+        @apply pointer-events-none fixed inset-x-0 top-20 z-50 flex flex-col items-center gap-2 px-4;
+    }
+    .toast {
+        @apply glass-strong pointer-events-auto relative flex w-full max-w-md items-start gap-3 overflow-hidden rounded-2xl
+            py-3 pr-3 pl-4 text-sm;
+        animation: toast-in 220ms cubic-bezier(0.21, 1.02, 0.73, 1) both;
+    }
+    .toast.is-leaving {
+        animation: toast-out 180ms ease-in both;
+    }
+    .toast-icon {
+        @apply mt-px shrink-0;
+    }
+    .toast-icon svg {
+        @apply size-5;
+    }
+    .toast-message {
+        @apply flex-1 leading-5 text-on-surface;
+    }
+    .toast-title {
+        @apply block font-semibold;
+    }
+    .toast-close {
+        @apply -my-1 shrink-0 rounded-md p-1 text-muted hover:bg-surface-container hover:text-on-surface;
+    }
+    .toast-close svg {
+        @apply size-4;
+    }
+    .toast-progress {
+        @apply absolute inset-x-0 bottom-0 h-0.5 origin-left;
+    }
+    .toast-success {
+        @apply border-status-resolved-border/80;
+    }
+    .toast-success .toast-icon,
+    .toast-success .toast-progress {
+        @apply text-success;
+    }
+    .toast-success .toast-progress {
+        @apply bg-success;
+    }
+    .toast-error {
+        @apply border-danger/30;
+    }
+    .toast-error .toast-icon {
+        @apply text-danger;
+    }
+    .toast-warning {
+        @apply border-warning/30;
+    }
+    .toast-warning .toast-icon {
+        @apply text-warning;
+    }
+    .toast-info {
+        @apply border-accent/30;
+    }
+    .toast-info .toast-icon,
+    .toast-info .toast-progress {
+        @apply text-accent;
+    }
+    .toast-info .toast-progress {
+        @apply bg-accent;
+    }
+
+    /* ============ Modal konfirmasi ============ */
+    .modal {
+        @apply glass-strong m-auto w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-3xl p-0 text-on-surface;
+    }
+    .modal[open] {
+        animation: modal-in 180ms cubic-bezier(0.21, 1.02, 0.73, 1) both;
+    }
+    .modal::backdrop {
+        @apply bg-on-surface/30 backdrop-blur-[2px];
+    }
+    .modal-body {
+        @apply flex gap-4 p-6;
+    }
+    .modal-icon {
+        @apply flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent;
+    }
+    .modal-icon svg {
+        @apply size-5;
+    }
+    .modal.is-danger .modal-icon {
+        @apply bg-danger-container text-danger;
+    }
+    .modal-title {
+        @apply font-display text-base font-semibold;
+    }
+    .modal-message {
+        @apply mt-1 text-sm leading-6 text-secondary;
+    }
+    .modal-actions {
+        @apply flex justify-end gap-3 border-t border-border/70 bg-white/50 px-6 py-4;
+    }
+    .btn-danger-solid {
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-danger px-5 py-2 text-sm font-medium text-white
+            shadow-sm transition-colors duration-[120ms] hover:bg-red-700;
+    }
+
+    /* ============ Tombol saat memproses ============ */
+    .is-loading {
+        @apply pointer-events-none;
+    }
+    .btn-spinner {
+        @apply size-4 animate-spin rounded-full border-2 border-current border-r-transparent;
+    }
+
+    /* ============ Upload drag & drop ============ */
+    .dropzone {
+        @apply relative flex flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-border-strong
+            bg-white/50 px-4 py-6 text-center transition-colors duration-[120ms] hover:border-accent;
+    }
+    .dropzone:focus-within {
+        @apply border-accent ring-1 ring-accent;
+    }
+    .dropzone.is-dragover {
+        @apply border-accent bg-accent/5;
+    }
+    .dropzone.is-invalid {
+        @apply border-danger;
+    }
+    /* Input asli menutupi seluruh area: klik, seret-lepas, dan keyboard tetap native */
+    .dropzone-input {
+        @apply absolute inset-0 size-full cursor-pointer opacity-0;
+    }
+    .dropzone-icon {
+        @apply mb-1 flex size-10 items-center justify-center rounded-full bg-surface text-secondary shadow-xs;
+    }
+    .dropzone-icon svg {
+        @apply size-5;
+    }
+    .dropzone-text {
+        @apply text-sm text-on-surface;
+    }
+    .dropzone-text strong {
+        @apply font-medium text-on-accent-container;
+    }
+    .dropzone-hint {
+        @apply text-xs text-muted;
+    }
+    .dropzone-file {
+        @apply mt-2 flex items-center gap-3 rounded-2xl border border-border bg-white/80 p-3;
+    }
+    .dropzone-thumb {
+        @apply flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-container text-secondary;
+    }
+    .dropzone-thumb img {
+        @apply size-full object-cover;
+    }
+    .dropzone-thumb svg {
+        @apply size-6;
+    }
+    .dropzone-meta {
+        @apply min-w-0 flex-1;
+    }
+    .dropzone-name {
+        @apply truncate text-sm font-medium text-on-surface;
+    }
+    .dropzone-size {
+        @apply text-xs text-muted;
+    }
+
+    /* ============ Tabel ============ */
+    .table-wrapper {
+        @apply glass overflow-x-auto rounded-3xl;
+    }
+    .table {
+        @apply w-full border-collapse text-left text-[13px];
+    }
+    .table th {
+        @apply border-b border-border/70 bg-surface-container/60 px-4 py-3 text-xs font-medium tracking-[0.1px]
+            whitespace-nowrap text-on-surface-container first:pl-6 last:pr-6;
+    }
+    .table td {
+        @apply px-4 py-3.5 align-middle text-secondary first:pl-6 last:pr-6;
+    }
+    .table tbody tr {
+        @apply border-t border-border/70 transition-colors duration-[120ms] first:border-t-0 hover:bg-white/70;
+    }
+    /* Kolom judul/nama: teks utama lebih tegas */
+    .table .cell-main {
+        @apply font-medium text-on-surface;
+    }
+    .table-actions {
+        @apply flex flex-wrap items-center justify-end gap-2;
+    }
+    .table-empty {
+        @apply py-10 text-center text-secondary;
+    }
+
+    /* ============ Badge umum ============ */
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+    .badge-green {
+        @apply bg-status-resolved-bg text-status-resolved-text;
+    }
+    .badge-gray {
+        @apply bg-surface-container text-secondary;
+    }
+    .badge-blue {
+        @apply bg-accent-container text-on-accent-container;
+    }
+    .badge-amber {
+        @apply bg-warning-container text-on-warning-container;
+    }
+    .badge-purple {
+        @apply bg-status-assigned-bg text-status-assigned-text;
+    }
+    .badge-red {
+        @apply bg-danger-container text-on-danger-container;
+    }
+
+    /* ============ Status tiket: badge bergaris + titik ============ */
+    .status {
+        @apply inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+    }
+    .status::before {
+        content: '';
+        @apply size-1.5 shrink-0 rounded-full bg-current;
+    }
+    .status-open {
+        @apply border-status-open-border bg-status-open-bg text-status-open-text;
+    }
+    .status-assigned {
+        @apply border-status-assigned-border bg-status-assigned-bg text-status-assigned-text;
+    }
+    .status-in_progress {
+        @apply border-status-progress-border bg-status-progress-bg text-status-progress-text;
+    }
+    .status-resolved {
+        @apply border-status-resolved-border bg-status-resolved-bg text-status-resolved-text;
+    }
+    .status-cancelled {
+        @apply border-status-cancelled-border bg-status-cancelled-bg text-status-cancelled-text;
+    }
+
+    /* ============ Prioritas tiket ============ */
+    .priority {
+        @apply inline-flex items-center rounded-lg px-2 py-0.5 text-xs font-medium whitespace-nowrap;
+    }
+    .priority-low {
+        @apply bg-priority-low-bg text-priority-low-text;
+    }
+    .priority-medium {
+        @apply bg-priority-medium-bg text-priority-medium-text;
+    }
+    .priority-high {
+        @apply bg-priority-high-bg text-priority-high-text;
+    }
+    .priority-critical {
+        @apply bg-priority-critical-bg text-priority-critical-text;
+    }
+
+    /* ============ Tab filter status ============ */
+    .filter-tabs {
+        @apply flex flex-wrap gap-1 border-b border-border/70 px-5 pt-3;
+    }
+    .filter-tab {
+        @apply -mb-px rounded-t-md border-b-2 border-transparent px-3 pb-2.5 text-sm font-medium text-secondary
+            hover:text-on-surface;
+    }
+    .filter-tab.is-active {
+        @apply border-primary text-primary;
+    }
+
+    /* ============ Toolbar filter ============ */
+    .filter-bar {
+        @apply glass grid gap-3 rounded-3xl p-5 sm:grid-cols-2 lg:grid-cols-6;
+    }
+    .filter-bar .form-label {
+        @apply mb-1 text-xs text-secondary;
+    }
+    .filter-bar .form-input {
+        @apply py-1.5 text-[13px];
+    }
+    .filter-field-wide {
+        @apply sm:col-span-2;
+    }
+    .filter-actions {
+        @apply flex items-end gap-3 sm:col-span-2 lg:col-span-6;
+    }
+
+    /* ============ Dashboard ============ */
+    .dashboard-grid {
+        @apply grid items-start gap-6 lg:grid-cols-3;
+    }
+    .dashboard-grid > :first-child {
+        @apply lg:col-span-2;
+    }
+
+    /* ============ Halaman detail tiket ============ */
+    .ticket-head {
+        @apply flex flex-col gap-2;
+    }
+    .ticket-tags {
+        @apply flex flex-wrap items-center gap-2;
+    }
+    .ticket-meta {
+        @apply text-[13px] text-secondary;
+    }
+    .detail-grid {
+        @apply grid grid-cols-1 items-start gap-6 lg:grid-cols-3;
+    }
+    .detail-grid > .card:first-child,
+    .detail-main {
+        @apply lg:col-span-2;
+    }
+    .detail-main,
+    .detail-side {
+        @apply flex flex-col gap-6;
+    }
+    .detail-list {
+        @apply flex flex-col gap-4 text-sm;
+    }
+    .detail-list dt {
+        @apply text-[11px] leading-4 font-medium tracking-[0.2px] text-secondary;
+    }
+    .detail-list dd {
+        @apply -mt-3 min-w-0 text-on-surface;
+    }
+    .attachment-chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-white/80 px-3 py-1
+            text-[13px] text-on-surface-container hover:bg-surface;
+    }
+    .attachment-chip svg {
+        @apply size-4 text-secondary;
+    }
+    .detail-divider {
+        @apply mt-4 border-t border-border pt-4;
+    }
+
+    /* ============ Riwayat aktivitas ============ */
+    .timeline {
+        @apply relative ml-2.5 flex flex-col gap-4 border-l border-border;
+    }
+    .timeline-item {
+        @apply relative pl-6;
+    }
+    .timeline-item::before {
+        content: '';
+        @apply absolute top-1.5 -left-[5px] size-2.5 rounded-full border-2 border-surface bg-border-strong;
+    }
+    .timeline-item:first-child::before {
+        @apply bg-primary;
+    }
+    .timeline-title {
+        @apply text-[13px] text-on-surface;
+    }
+    .timeline-time {
+        @apply mt-0.5 text-xs text-secondary tabular-nums;
+    }
+    .timeline-detail {
+        @apply mt-1 text-xs text-secondary;
+    }
+    .timeline-old {
+        @apply text-muted line-through decoration-border-strong;
+    }
+    .timeline-new {
+        @apply font-medium text-on-surface;
+    }
+    /* Catatan penugasan: kutipan kecil di bawah aktivitas */
+    .timeline-note {
+        @apply mt-1.5 rounded-lg border-l-2 border-border-strong bg-white/60 px-2.5 py-1.5 text-xs text-on-surface-container;
+    }
+
+    /* Riwayat penugasan Technician (detail tiket Manager) */
+    .assignment-list {
+        @apply flex flex-col divide-y divide-border text-[13px];
+    }
+    .assignment-item {
+        @apply py-3 first:pt-0 last:pb-0;
+    }
+    .assignment-head {
+        @apply flex items-center justify-between gap-2;
+    }
+    .assignment-meta {
+        @apply mt-0.5 text-xs text-secondary tabular-nums;
+    }
+
+    /* ============ Komentar ============ */
+    .comment-list {
+        @apply flex flex-col gap-3;
+    }
+    .comment-item {
+        @apply rounded-2xl border border-border/70 bg-white/60 p-4;
+    }
+    .comment-item.is-internal {
+        @apply border-status-progress-border bg-warning-container;
+    }
+    .comment-meta {
+        @apply mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-secondary;
+    }
+    .comment-role {
+        @apply text-[11px] font-medium text-secondary;
+    }
+    .comment-body {
+        @apply text-[13px] leading-5 text-on-surface-container;
+    }
+    .comment-closed {
+        @apply mt-4 border-t border-border pt-4 text-[13px] text-secondary;
+    }
+    #komentar .form {
+        @apply mt-4 gap-3 border-t border-border pt-4;
+    }
+    #komentar .form-actions {
+        @apply border-0 pt-0;
+    }
+
+    /* ============ Laporan ============ */
+    .report-grid {
+        @apply grid gap-6 lg:grid-cols-2;
+    }
+    .report-table {
+        @apply w-full text-[13px] tabular-nums;
+    }
+    .report-table th {
+        @apply w-2/5 py-2.5 pr-4 text-left font-normal text-on-surface;
+    }
+    .report-table td {
+        @apply py-2.5;
+    }
+    .report-table tr + tr {
+        @apply border-t border-border;
+    }
+    .report-number {
+        @apply w-12 text-right font-semibold text-on-surface;
+    }
+    /* Batang dari elemen <progress> (tanpa style inline di Blade) */
+    .report-bar {
+        @apply block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-surface-container;
+    }
+    .report-bar::-webkit-progress-bar {
+        @apply bg-surface-container;
+    }
+    .report-bar::-webkit-progress-value {
+        @apply rounded-full bg-primary;
+    }
+    .report-bar::-moz-progress-bar {
+        @apply rounded-full bg-primary;
+    }
+
+    /* ============ Halaman login (mengikuti contoh-desain/login) ============ */
+    .guest-body {
+        @apply min-h-screen aurora;
+    }
+    /* Kartu besar di tengah layar */
+    .auth {
+        @apply flex min-h-screen items-center justify-center p-4 lg:p-8;
+    }
+    .auth-card {
+        @apply glass grid w-full max-w-5xl grid-cols-1 items-stretch gap-4 rounded-3xl p-4 lg:grid-cols-2;
+    }
+    /* Panel ilustrasi kiri; disembunyikan di layar kecil agar form langsung terlihat */
+    .auth-visual {
+        @apply relative hidden min-h-[600px] overflow-hidden rounded-[20px] bg-accent-container/60 lg:block;
+    }
+    .auth-visual-image {
+        @apply absolute inset-0 size-full object-cover object-center;
+    }
+    /* Panel form kanan */
+    .auth-form {
+        @apply flex flex-col justify-center px-4 py-8 sm:px-8;
+    }
+    .auth-form-inner {
+        @apply mx-auto flex w-full max-w-sm flex-col;
+    }
+    .auth-brand {
+        @apply mb-8 flex items-center justify-center gap-2;
+    }
+    .auth-header {
+        @apply mb-8 text-center;
+    }
+    .auth-title {
+        @apply font-display text-2xl leading-8 font-semibold tracking-[-0.4px] text-on-surface;
+    }
+    .auth-subtitle {
+        @apply mt-1.5 text-[13px] text-secondary;
+    }
+    .auth-fields {
+        @apply flex flex-col gap-4;
+    }
+    /* Input membulat seperti contoh: latar abu muda, putih saat fokus */
+    .form-input.auth-input {
+        @apply rounded-full bg-background px-4 py-2.5 focus:bg-surface;
+    }
+    .auth-password {
+        @apply relative;
+    }
+    .form-input.auth-input.pr-11 {
+        @apply pr-11;
+    }
+    .auth-password-toggle {
+        @apply absolute top-1/2 right-3 -translate-y-1/2 rounded-full p-1 text-secondary hover:text-on-surface;
+    }
+    .auth-password-toggle svg {
+        @apply size-[18px];
+    }
+    /* Ikon mata berganti sesuai status tombol (aria-pressed diatur resources/js/password-toggle.js) */
+    .auth-password-toggle .icon-hide,
+    .auth-password-toggle[aria-pressed='true'] .icon-show {
+        @apply hidden;
+    }
+    .auth-password-toggle[aria-pressed='true'] .icon-hide {
+        @apply block;
+    }
+    .auth-submit {
+        @apply mt-1 w-full rounded-full py-2.5;
+    }
+    .auth-help {
+        @apply mt-6 border-t border-border/70 pt-5 text-center text-[13px] text-secondary;
+    }
+}
+
+/* Animasi toast dan modal; dimatikan bagi pengguna yang memilih kurangi gerakan */
+@keyframes toast-in {
+    from { opacity: 0; transform: translateY(-12px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toast-out {
+    to { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+@keyframes toast-progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+@keyframes badge-bump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+@keyframes modal-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .toast, .toast.is-leaving, .modal[open], .notif-badge.is-bumped { animation: none; }
+}

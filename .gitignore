@@ -1,0 +1,11 @@
+# Root repository IT Service Desk (website Laravel + mcp-server)
+# Aturan khusus Laravel ada di website/.gitignore
+
+# Hasil generate knowledge graph (bisa dibuat ulang dengan graphify)
+/graphify-out/
+
+# Konfigurasi lokal editor/OS
+.DS_Store
+Thumbs.db
+/.idea/
+/.vscode/

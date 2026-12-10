@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-labelledby="mascot-title">
+  <title id="mascot-title">Maskot IT Service Desk: robot ramah memakai headset, membawa kunci pas dan laptop</title>
+  <defs>
+    <!-- Latar biru pucat -->
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EEF3FB"/>
+      <stop offset="1" stop-color="#D9E3F2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Bodi plastik putih -->
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE4F0"/>
+    </linearGradient>
+    <linearGradient id="shellSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F7F9FC"/>
+      <stop offset="1" stop-color="#D3DCEA"/>
+    </linearGradient>
+    <!-- Layar wajah navy -->
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1E3A8A"/>
+      <stop offset="1" stop-color="#0F1C44"/>
+    </linearGradient>
+    <!-- Headset -->
+    <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A4A9C"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+    <!-- Logam kunci pas dan laptop -->
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F3F5F9"/>
+      <stop offset="0.5" stop-color="#C9D1DD"/>
+      <stop offset="1" stop-color="#9AA6B8"/>
+    </linearGradient>
+    <linearGradient id="pedestalTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEF1F6"/>
+    </linearGradient>
+    <linearGradient id="pedestalSide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E3E8F0"/>
+      <stop offset="1" stop-color="#CBD3DF"/>
+    </linearGradient>
+    <radialGradient id="antenna" cx="0.35" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#93C5FD"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </radialGradient>
+    <!-- Lubang kepala kunci pas (bukaan dan cincin) -->
+    <mask id="wrenchMask">
+      <rect x="-60" y="-140" width="120" height="260" fill="#fff"/>
+      <!-- Bukaan rahang kunci pas: terbuka ke atas -->
+      <rect x="-11" y="-140" width="22" height="58" rx="4" fill="#000"/>
+      <circle cx="0" cy="74" r="9" fill="#000"/>
+    </mask>
+  </defs>
+
+  <!-- Latar -->
+  <rect width="600" height="760" fill="url(#bg)"/>
+  <circle cx="300" cy="360" r="250" fill="url(#glow)"/>
+
+  <!-- Kartu tiket mengambang (dekorasi, tanpa teks) -->
+  <g opacity="0.95">
+    <g transform="translate(58 150) rotate(-6)">
+      <rect width="132" height="50" rx="12" fill="#FFFFFF"/>
+      <rect width="132" height="50" rx="12" fill="none" stroke="#DCE4F0"/>
+      <circle cx="22" cy="25" r="7" fill="#22A05A"/>
+      <rect x="38" y="16" width="70" height="7" rx="3.5" fill="#CBD5E1"/>
+      <rect x="38" y="29" width="46" height="6" rx="3" fill="#E2E8F0"/>
+    </g>
+    <g transform="translate(424 118) rotate(7)">
+      <rect width="120" height="46" rx="12" fill="#FFFFFF"/>
+      <rect width="120" height="46" rx="12" fill="none" stroke="#DCE4F0"/>
+      <circle cx="21" cy="23" r="7" fill="#F59E0B"/>
+      <rect x="36" y="14" width="62" height="7" rx="3.5" fill="#CBD5E1"/>
+      <rect x="36" y="27" width="40" height="6" rx="3" fill="#E2E8F0"/>
+    </g>
+    <g transform="translate(452 520) rotate(-4)">
+      <rect width="104" height="42" rx="11" fill="#FFFFFF"/>
+      <rect width="104" height="42" rx="11" fill="none" stroke="#DCE4F0"/>
+      <circle cx="19" cy="21" r="6" fill="#3B82F6"/>
+      <rect x="32" y="13" width="54" height="6" rx="3" fill="#CBD5E1"/>
+      <rect x="32" y="25" width="34" height="5" rx="2.5" fill="#E2E8F0"/>
+    </g>
+  </g>
+
+  <!-- Kilau kecil -->
+  <g fill="#3B82F6" opacity="0.45">
+    <path d="M372 150 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/>
+    <path d="M214 120 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+  </g>
+
+  <!-- Alas -->
+  <path d="M130 646 v22 a170 34 0 0 0 340 0 v-22z" fill="url(#pedestalSide)"/>
+  <ellipse cx="300" cy="646" rx="170" ry="34" fill="url(#pedestalTop)"/>
+  <ellipse cx="300" cy="644" rx="86" ry="12" fill="#172554" opacity="0.10"/>
+
+  <!-- Kaki -->
+  <rect x="246" y="560" width="42" height="82" rx="18" fill="url(#shellSide)"/>
+  <rect x="312" y="560" width="42" height="82" rx="18" fill="url(#shellSide)"/>
+  <rect x="240" y="620" width="54" height="24" rx="12" fill="url(#navy)"/>
+  <rect x="306" y="620" width="54" height="24" rx="12" fill="url(#navy)"/>
+
+  <!-- Kunci pas (di belakang tangan kiri) -->
+  <g transform="translate(150 330) rotate(-18)">
+    <g mask="url(#wrenchMask)">
+      <rect x="-11" y="-80" width="22" height="150" rx="11" fill="url(#metal)"/>
+      <circle cx="0" cy="-92" r="30" fill="url(#metal)"/>
+      <circle cx="0" cy="74" r="21" fill="url(#metal)"/>
+    </g>
+    <rect x="-4" y="-40" width="8" height="80" rx="4" fill="#FFFFFF" opacity="0.45"/>
+  </g>
+
+  <!-- Lengan kiri (terangkat memegang kunci pas) -->
+  <path d="M230 448 C196 446 176 426 168 398" fill="none" stroke="#C9D3E3" stroke-width="40" stroke-linecap="round"/>
+  <path d="M230 448 C196 446 176 426 168 398" fill="none" stroke="url(#shellSide)" stroke-width="34" stroke-linecap="round"/>
+  <circle cx="166" cy="390" r="23" fill="url(#shell)" stroke="#C9D3E3" stroke-width="3"/>
+
+  <!-- Badan -->
+  <rect x="218" y="398" width="164" height="176" rx="52" fill="url(#shell)"/>
+  <rect x="218" y="398" width="164" height="176" rx="52" fill="none" stroke="#C9D3E3" stroke-width="3"/>
+  <!-- Panel dada: tiga lampu status -->
+  <rect x="256" y="452" width="88" height="62" rx="16" fill="#E9EEF7" stroke="#C9D3E3" stroke-width="2"/>
+  <circle cx="280" cy="483" r="8" fill="#3B82F6"/>
+  <circle cx="300" cy="483" r="8" fill="#F59E0B"/>
+  <circle cx="320" cy="483" r="8" fill="#22A05A"/>
+  <rect x="268" y="499" width="64" height="5" rx="2.5" fill="#C9D3E3"/>
+
+  <!-- Leher -->
+  <rect x="279" y="384" width="42" height="22" rx="6" fill="#CBD5E3"/>
+
+  <!-- Antena -->
+  <line x1="300" y1="206" x2="300" y2="172" stroke="#C3CFE2" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="300" cy="162" r="13" fill="url(#antenna)"/>
+  <circle cx="296" cy="158" r="4" fill="#FFFFFF" opacity="0.8"/>
+
+  <!-- Kepala -->
+  <rect x="188" y="198" width="224" height="194" rx="72" fill="url(#shell)"/>
+  <rect x="188" y="198" width="224" height="194" rx="72" fill="none" stroke="#C9D3E3" stroke-width="3"/>
+  <ellipse cx="238" cy="226" rx="34" ry="11" fill="#FFFFFF" opacity="0.8" transform="rotate(-16 238 226)"/>
+
+  <!-- Layar wajah -->
+  <rect x="214" y="240" width="172" height="118" rx="48" fill="url(#screen)"/>
+  <ellipse cx="262" cy="291" rx="14" ry="18" fill="#8FD3FF"/>
+  <ellipse cx="338" cy="291" rx="14" ry="18" fill="#8FD3FF"/>
+  <circle cx="266" cy="284" r="4.5" fill="#FFFFFF"/>
+  <circle cx="342" cy="284" r="4.5" fill="#FFFFFF"/>
+  <path d="M280 320 Q300 338 320 320" fill="none" stroke="#8FD3FF" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="238" cy="322" rx="11" ry="6" fill="#F9A8C0" opacity="0.45"/>
+  <ellipse cx="362" cy="322" rx="11" ry="6" fill="#F9A8C0" opacity="0.45"/>
+
+  <!-- Headset -->
+  <path d="M190 300 C186 150 414 150 410 300" fill="none" stroke="url(#navy)" stroke-width="14" stroke-linecap="round"/>
+  <rect x="168" y="258" width="38" height="82" rx="19" fill="url(#navy)"/>
+  <rect x="394" y="258" width="38" height="82" rx="19" fill="url(#navy)"/>
+  <rect x="176" y="270" width="12" height="58" rx="6" fill="#3B5BB0"/>
+  <rect x="412" y="270" width="12" height="58" rx="6" fill="#3B5BB0"/>
+  <path d="M184 336 C186 374 218 386 252 378" fill="none" stroke="#B8C4D8" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="259" cy="377" rx="13" ry="9" fill="#172554"/>
+
+  <!-- Lengan kanan memegang laptop -->
+  <path d="M370 448 C404 452 420 466 430 486" fill="none" stroke="#C9D3E3" stroke-width="40" stroke-linecap="round"/>
+  <path d="M370 448 C404 452 420 466 430 486" fill="none" stroke="url(#shellSide)" stroke-width="34" stroke-linecap="round"/>
+
+  <!-- Laptop -->
+  <g transform="translate(398 382) rotate(-7)">
+    <rect width="156" height="102" rx="9" fill="#C8D0DC"/>
+    <rect x="7" y="7" width="142" height="84" rx="5" fill="url(#screen)"/>
+    <!-- Baris "kode" berwarna di layar -->
+    <rect x="18" y="20" width="40" height="5" rx="2.5" fill="#7DD3FC"/>
+    <rect x="62" y="20" width="26" height="5" rx="2.5" fill="#C4B5FD"/>
+    <rect x="26" y="33" width="58" height="5" rx="2.5" fill="#A7F3D0"/>
+    <rect x="26" y="46" width="34" height="5" rx="2.5" fill="#FCD34D"/>
+    <rect x="64" y="46" width="44" height="5" rx="2.5" fill="#7DD3FC"/>
+    <rect x="18" y="59" width="50" height="5" rx="2.5" fill="#C4B5FD"/>
+    <rect x="26" y="72" width="30" height="5" rx="2.5" fill="#A7F3D0"/>
+    <path d="M-12 102 H168 L156 116 H0 Z" fill="url(#metal)"/>
+    <rect x="62" y="104" width="32" height="4" rx="2" fill="#9AA6B8"/>
+  </g>
+  <circle cx="436" cy="494" r="23" fill="url(#shell)" stroke="#C9D3E3" stroke-width="3"/>
+</svg>
