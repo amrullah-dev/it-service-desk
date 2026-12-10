@@ -1,6 +1,6 @@
 # IT Service Desk
 
-Aplikasi internal untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan (direncanakan) MCP Server terpisah yang memakai REST API tersebut.
+Aplikasi internal untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan MCP Server terpisah yang memakai REST API tersebut (kerangka sudah tersedia; sembilan MCP tools sedang dikerjakan).
 
 ## Fitur
 
@@ -33,7 +33,7 @@ open ──(Manager menugaskan)──▶ assigned ──(Technician mulai)──
 - **Backend:** PHP 8.2+, Laravel 12, Laravel Sanctum 4
 - **Database:** MySQL / MariaDB
 - **Frontend:** Blade, Tailwind CSS 4, Vite, JavaScript tanpa framework
-- **MCP Server (direncanakan):** PHP standalone dengan Official MCP PHP SDK dan transport Streamable HTTP; berkomunikasi lewat REST API, tidak mengakses database langsung
+- **MCP Server:** PHP 8.2+ standalone dengan Official MCP PHP SDK (`mcp/sdk` 0.10) dan transport Streamable HTTP; berkomunikasi lewat REST API, tidak mengakses database langsung
 
 ## Struktur repository
 
@@ -44,7 +44,9 @@ it-service-desk/
 │   ├── docs/postman/  # Postman collection dan environment REST API v1
 │   ├── routes/     # web.php (website) dan api.php (REST API v1)
 │   └── tests/      # Feature test, termasuk tests/Feature/Security
-└── mcp-server/     # MCP Server (belum dibangun)
+└── mcp-server/     # MCP Server PHP (Streamable HTTP)
+    ├── public/index.php  # Entry point HTTP
+    └── src/              # Auth (validasi token), Laravel (client REST API), Support
 ```
 
 ## Menjalankan secara lokal
@@ -105,6 +107,23 @@ it-service-desk/
    ```
 
    Buka `http://127.0.0.1:8000` lalu login dengan salah satu akun di atas. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah.
+
+## MCP Server
+
+MCP Server berjalan terpisah dan hanya memanggil REST API Laravel. Setiap request MCP wajib membawa **token Sanctum milik pengguna sendiri** di header `Authorization: Bearer <token>`. Token itu diperoleh dari `POST /api/v1/auth/login` dan boleh disalin apa adanya, termasuk awalan `ID|`. MCP Server memvalidasi token lewat `GET /api/v1/auth/me`, lalu meneruskannya ke setiap panggilan API. Hak akses tetap ditentukan Laravel.
+
+```bash
+cd mcp-server
+composer install
+cp .env.example .env          # sesuaikan LARAVEL_API_URL bila Laravel tidak di port 8001
+php -S 127.0.0.1:8100 -t public public/index.php
+```
+
+- Endpoint MCP: `http://127.0.0.1:8100/`.
+- Metadata RFC 9728: `http://127.0.0.1:8100/.well-known/oauth-protected-resource`.
+- Request tanpa token, dengan token salah atau kedaluwarsa, atau milik akun nonaktif dibalas `401`.
+- Session MCP hanya bisa dipakai oleh pengguna yang membukanya.
+- Token berlaku 24 jam; setelah itu login ulang dan perbarui header di MCP client.
 
 ## REST API v1
 

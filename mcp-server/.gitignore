@@ -1,0 +1,7 @@
+/vendor/
+.env
+# Session MCP dan log yang dibuat saat server berjalan
+/storage/sessions/*
+/storage/logs/*
+!/storage/sessions/.gitkeep
+!/storage/logs/.gitkeep
