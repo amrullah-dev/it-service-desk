@@ -120,8 +120,9 @@ php -S 127.0.0.1:8100 -t public public/index.php
 ```
 
 - Endpoint MCP: `http://127.0.0.1:8100/`.
-- Metadata RFC 9728: `http://127.0.0.1:8100/.well-known/oauth-protected-resource`.
+- Server ini memakai Bearer token biasa, bukan OAuth, sehingga tidak menyediakan dokumen discovery OAuth (`/.well-known/*` dibalas `404`).
 - Request tanpa token, dengan token salah atau kedaluwarsa, atau milik akun nonaktif dibalas `401`.
+- Setiap request dicatat di `mcp-server/storage/logs/mcp.log` (method, path, status, dan ada/tidaknya token; isi token tidak pernah dicatat).
 - Session MCP hanya bisa dipakai oleh pengguna yang membukanya.
 - Token berlaku 24 jam; setelah itu login ulang dan perbarui header di MCP client.
 
