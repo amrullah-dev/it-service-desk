@@ -30,7 +30,15 @@ final class Config
         $values = is_file($path) ? self::parseEnvFile($path) : [];
 
         // Variabel environment proses mengalahkan isi file .env
-        $get = static fn (string $key, string $default = ''): string => (string) (getenv($key) !== false ? getenv($key) : ($values[$key] ?? $default));
+        return self::fromArray($values, useProcessEnv: true);
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    public static function fromArray(array $values, bool $useProcessEnv = false): self
+    {
+        $get = static fn (string $key, string $default = ''): string => (string) ($useProcessEnv && getenv($key) !== false ? getenv($key) : ($values[$key] ?? $default));
 
         $apiUrl = rtrim($get('LARAVEL_API_URL'), '/');
         if (! filter_var($apiUrl, FILTER_VALIDATE_URL)) {

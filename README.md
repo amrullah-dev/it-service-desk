@@ -188,6 +188,17 @@ Test memakai `DatabaseTransactions`: setiap test di-rollback, tetapi berjalan di
 - uji CSRF;
 - uji urutan otorisasi sebelum validasi.
 
+### MCP Server
+
+```bash
+cd mcp-server
+composer test               # unit test: Laravel ditiru, tidak butuh server
+composer test:integration   # uji integrasi: Laravel (8001) dan MCP Server (8100) harus berjalan
+```
+
+- **Unit test** (`tests/Unit`) menjalankan protokol MCP lengkap dengan Laravel tiruan. Yang diuji: autentikasi token, tepat 9 tool (3 per role), penolakan argumen identitas (`role`, `user_id`, dan sejenisnya), pemetaan argumen ke endpoint, serta penerusan error 403/404/422.
+- **Uji integrasi** (`tests/Integration/mcp_e2e.php`) membuat akun uji sementara `e2e-mcp-*@itservicedesk.test` dan menjalankan alur sembilan tool ke server sungguhan. Uji ini juga mencakup token kedaluwarsa, token setelah logout, dan akun yang dinonaktifkan di tengah session. Setelah selesai, token dicabut dan akun di-soft-delete, tetapi tiket uji tetap tersimpan di database.
+
 ## Keamanan
 
 - Otorisasi selalu dicek di backend berdasarkan user yang terautentikasi dan role dari database, bukan dari input request.

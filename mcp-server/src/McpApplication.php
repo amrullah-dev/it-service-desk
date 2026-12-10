@@ -42,13 +42,18 @@ final class McpApplication
     private readonly SanctumTokenValidator $validator;
     private readonly ProtectedResourceMetadata $metadata;
 
+    /**
+     * @param LaravelApiClient|null $api client Laravel; null = dibuat dari Config. Test mengisinya
+     *                                   dengan client ber-Guzzle tiruan agar tidak butuh Laravel hidup.
+     */
     public function __construct(
         private readonly Config $config,
         private readonly string $storagePath,
         private readonly LoggerInterface $logger,
+        ?LaravelApiClient $api = null,
     ) {
         $this->currentUser = new CurrentUser();
-        $this->api = new LaravelApiClient($config->laravelApiUrl, $config->laravelApiTimeout);
+        $this->api = $api ?? new LaravelApiClient($config->laravelApiUrl, $config->laravelApiTimeout);
 
         // Laravel adalah penerbit token (Sanctum); MCP Server hanya memvalidasinya
         $this->metadata = new ProtectedResourceMetadata(
