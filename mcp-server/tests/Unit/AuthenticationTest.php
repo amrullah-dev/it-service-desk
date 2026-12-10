@@ -26,8 +26,29 @@ final class AuthenticationTest extends McpTestCase
         $response = $client->initialize();
 
         $this->assertSame(401, $response->getStatusCode());
-        $this->assertStringContainsString('resource_metadata=', $response->getHeaderLine('WWW-Authenticate'));
+        $challenge = $response->getHeaderLine('WWW-Authenticate');
+        $this->assertStringStartsWith('Bearer realm="IT Service Desk MCP"', $challenge);
+        // Tidak mengiklankan OAuth: custom connector Claude lalu memakai API key (Bearer) yang diisi pengguna
+        $this->assertStringNotContainsString('resource_metadata', $challenge);
         $this->assertSame([], $this->laravel->requests(), 'Tanpa token, Laravel tidak boleh dipanggil.');
+    }
+
+    public function test_oauth_discovery_documents_are_not_served(): void
+    {
+        $paths = [
+            '/.well-known/oauth-protected-resource',
+            '/.well-known/oauth-authorization-server',
+            '/.well-known/openid-configuration',
+        ];
+
+        foreach ($paths as $path) {
+            $request = new \Nyholm\Psr7\ServerRequest('GET', 'http://127.0.0.1:8100'.$path, ['Host' => '127.0.0.1:8100']);
+            $app = new \App\McpApplication(McpTestClient::config(), $this->storage, new \Psr\Log\NullLogger(), $this->laravel->client());
+
+            $this->assertSame(404, $app->handle($request)->getStatusCode(), $path);
+        }
+
+        $this->assertSame([], $this->laravel->requests(), 'Discovery tidak boleh memanggil Laravel.');
     }
 
     public function test_invalid_expired_or_revoked_token_is_rejected_with_invalid_token(): void

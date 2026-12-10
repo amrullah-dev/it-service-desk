@@ -81,7 +81,8 @@ try {
 
     // ===== A. Autentikasi =====
     $r = $raw(null);
-    $check('A1', 'Tanpa token: 401 + WWW-Authenticate', $r->getStatusCode() === 401 && str_contains($r->getHeaderLine('WWW-Authenticate'), 'resource_metadata'), (string) $r->getStatusCode());
+    $check('A1', 'Tanpa token: 401 + tantangan Bearer (tanpa iklan OAuth)', $r->getStatusCode() === 401
+        && str_starts_with($r->getHeaderLine('WWW-Authenticate'), 'Bearer ') && ! str_contains($r->getHeaderLine('WWW-Authenticate'), 'resource_metadata'), (string) $r->getStatusCode());
 
     $r = $raw('1|token-salah-'.Str::random(20));
     $check('A2', 'Token salah: 401 invalid_token', $r->getStatusCode() === 401 && str_contains($r->getHeaderLine('WWW-Authenticate'), 'invalid_token'), (string) $r->getStatusCode());
@@ -96,7 +97,7 @@ try {
     $check('A4', 'Token setelah logout: 401', $logout->getStatusCode() === 200 && $r->getStatusCode() === 401, "logout {$logout->getStatusCode()}, MCP {$r->getStatusCode()}");
 
     $meta = $http->get(rtrim($mcpUrl, '/').'/.well-known/oauth-protected-resource');
-    $check('A5', 'Metadata RFC 9728 tersedia tanpa token', $meta->getStatusCode() === 200, (string) $meta->getStatusCode());
+    $check('A5', 'Tidak ada metadata OAuth (404), connector memakai Bearer/API key', $meta->getStatusCode() === 404, (string) $meta->getStatusCode());
 
     // ===== B. Identitas =====
     $emp = new McpHttpClient($mcpUrl, $tokens['emp']);
