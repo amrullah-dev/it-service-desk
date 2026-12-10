@@ -1,0 +1,160 @@
+# IT Service Desk
+
+Aplikasi internal untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan (direncanakan) MCP Server terpisah yang memakai REST API tersebut.
+
+## Fitur
+
+| Peran | Kemampuan |
+| --- | --- |
+| **Employee** | Membuat tiket (kategori, prioritas, lampiran opsional), melihat tiket sendiri beserta riwayatnya, mengubah atau membatalkan tiket selama masih `open`, memberi komentar publik |
+| **Technician** | Melihat tiket yang ditugaskan, memulai penanganan, menulis komentar publik dan catatan internal, menyelesaikan tiket dengan catatan penyelesaian |
+| **Manager** | Memantau seluruh tiket (filter dan pencarian), menugaskan atau mengganti Technician, mengubah prioritas, melihat laporan, mengelola kategori serta akun Employee/Technician |
+
+Fitur lain:
+
+- Notifikasi lonceng (Laravel Notifications, channel database) untuk tiket baru, penugasan, perubahan status, dan komentar.
+- Activity log untuk setiap perubahan penting dan riwayat penugasan Technician.
+- REST API v1 dengan Laravel Sanctum Bearer Token (berlaku 24 jam).
+
+Manager tidak membuat tiket. Akun Manager pertama dibuat lewat seeder.
+
+### Alur status tiket
+
+```text
+open ──(Manager menugaskan)──▶ assigned ──(Technician mulai)──▶ in_progress ──(Technician selesai)──▶ resolved
+  │                                ▲                                  │
+  └─(Employee batal)─▶ cancelled   └──(Manager mengganti Technician)──┘
+```
+
+`resolved` dan `cancelled` adalah status akhir; belum ada fitur reopen.
+
+## Teknologi
+
+- **Backend:** PHP 8.2+, Laravel 12, Laravel Sanctum 4
+- **Database:** MySQL / MariaDB
+- **Frontend:** Blade, Tailwind CSS 4, Vite, JavaScript tanpa framework
+- **MCP Server (direncanakan):** PHP standalone dengan Official MCP PHP SDK dan transport Streamable HTTP; berkomunikasi lewat REST API, tidak mengakses database langsung
+
+## Struktur repository
+
+```text
+it-service-desk/
+├── website/        # Laravel 12: website, REST API, database, business logic
+│   ├── app/        # Controllers, Requests, Services, Policies, Models, Notifications
+│   ├── docs/postman/  # Postman collection dan environment REST API v1
+│   ├── routes/     # web.php (website) dan api.php (REST API v1)
+│   └── tests/      # Feature test, termasuk tests/Feature/Security
+└── mcp-server/     # MCP Server (belum dibangun)
+```
+
+## Menjalankan secara lokal
+
+### Kebutuhan
+
+- PHP 8.2 atau lebih baru, dengan ekstensi `pdo_mysql`
+- Composer 2
+- Node.js dan npm
+- MySQL atau MariaDB (misalnya bawaan XAMPP)
+
+### Langkah instalasi
+
+1. Clone repository lalu masuk ke folder website:
+
+   ```bash
+   git clone https://github.com/amrullah-dev/it-service-desk.git
+   cd it-service-desk/website
+   ```
+
+2. Pasang dependensi:
+
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. Salin file environment dan buat application key:
+
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. Buat database kosong bernama `it_service_desk`, lalu sesuaikan `DB_*` di `.env` bila perlu.
+
+5. Isi kredensial akun awal di `.env`. Nilainya kosong di `.env.example` dan **jangan pernah di-commit**:
+
+   | Variabel | Fungsi |
+   | --- | --- |
+   | `SEED_MANAGER_NAME`, `SEED_MANAGER_EMAIL` | Identitas akun Manager pertama |
+   | `SEED_MANAGER_PASSWORD` | Password akun Manager pertama (wajib) |
+   | `SEED_SAMPLE_PASSWORD` | Password akun contoh Employee/Technician (wajib saat `APP_ENV=local`) |
+
+6. Jalankan migration dan seeder:
+
+   ```bash
+   php artisan migrate --seed
+   ```
+
+   Seeder membuat empat kategori awal (Hardware, Software, Network, Account & Access) dan akun Manager pertama. Khusus saat `APP_ENV=local`, seeder juga membuat akun contoh: `employee1@itservicedesk.test`, `employee2@itservicedesk.test`, `technician1@itservicedesk.test`, dan `technician2@itservicedesk.test`.
+
+7. Build aset frontend lalu jalankan server:
+
+   ```bash
+   npm run build
+   php artisan serve
+   ```
+
+   Buka `http://127.0.0.1:8000` lalu login dengan salah satu akun di atas. Untuk pengembangan dengan hot reload, jalankan `npm run dev` di terminal terpisah.
+
+## REST API v1
+
+- Base URL: `/api/v1`
+- Autentikasi: `POST /api/v1/auth/login` dengan body `{"email", "password", "device_name"}` mengembalikan token. Kirim token di header `Authorization: Bearer <token>`.
+- Selalu kirim header `Accept: application/json`.
+- Format respons sukses: `{"data": ..., "message": "..."}`. Daftar berhalaman menambahkan `meta` (`current_page`, `per_page`, `total`, `last_page`).
+
+| Kelompok | Endpoint |
+| --- | --- |
+| Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Employee | `GET/POST /employee/tickets`, `GET/PUT /employee/tickets/{id}`, `POST /employee/tickets/{id}/cancel`, `POST /employee/tickets/{id}/comments` |
+| Technician | `GET /technician/tickets`, `GET /technician/tickets/{id}`, `PATCH /technician/tickets/{id}/handling`, `POST /technician/tickets/{id}/resolve`, `POST /technician/tickets/{id}/comments` |
+| Manager | `GET /manager/tickets`, `GET /manager/tickets/{id}`, `POST /manager/tickets/{id}/assign`, `GET /manager/technicians`, `GET /manager/reports`, CRUD `/manager/categories`, CRUD `/manager/users` dan `PATCH /manager/users/{id}/status` |
+| Shared | `GET /tickets/{id}/comments`, `GET /tickets/{id}/activities`, `GET /categories/active` |
+
+Kode status yang perlu diketahui:
+
+| Kode | Arti |
+| --- | --- |
+| `401` | Token tidak ada, salah, atau kedaluwarsa |
+| `403` | Akun nonaktif (token langsung dicabut), role tidak sesuai, atau aksi tidak diizinkan pada status tiket saat ini |
+| `404` | Data tidak ada atau di luar hak akses (misalnya tiket milik orang lain) |
+| `422` | Isian tidak valid (`errors`) atau aturan bisnis dilanggar (`message`) |
+
+Lampiran tidak bisa diunggah lewat API; respons hanya memuat `has_attachment`.
+
+### Postman
+
+Import `website/docs/postman/IT-Service-Desk-API-v1.postman_collection.json` dan `website/docs/postman/IT-Service-Desk-Local.postman_environment.json`. Isi variabel `manager_password` dan `sample_password` di environment Postman (jangan di file). Request login otomatis menyimpan token, dan ID tiket, kategori, serta pengguna tersimpan otomatis dari respons.
+
+## Pengujian
+
+```bash
+cd website
+php artisan test
+```
+
+Test memakai `DatabaseTransactions`: setiap test di-rollback, tetapi berjalan di database yang dikonfigurasi di `.env`. Folder `tests/Feature/Security` berisi:
+
+- matriks akses semua route web dan API untuk tamu dan setiap role;
+- pemeriksaan kebocoran catatan internal ke Employee;
+- pemeriksaan field sensitif di respons API;
+- uji CSRF;
+- uji urutan otorisasi sebelum validasi.
+
+## Keamanan
+
+- Otorisasi selalu dicek di backend berdasarkan user yang terautentikasi dan role dari database, bukan dari input request.
+- Employee hanya bisa mengakses tiket miliknya, dan Technician hanya tiket yang ditugaskan kepadanya. Catatan internal dan catatan penugasan tidak pernah dikirim ke Employee.
+- Lampiran disimpan di disk privat dan hanya bisa diunduh oleh pihak yang berhak melihat tiketnya.
+- Data pengguna dan kategori yang masih direferensikan dinonaktifkan atau di-soft-delete, tidak dihapus permanen.
+- Jangan commit `.env` atau kredensial apa pun.
