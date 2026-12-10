@@ -4,6 +4,7 @@ namespace App\Http\Requests\Manager;
 
 use App\Enums\UserRole;
 use App\Http\Requests\Concerns\AuthorizesTicket;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -22,7 +23,7 @@ class AssignTicketRequest extends FormRequest
 
     public const NOTE_MAX = 255;
 
-    public function authorize(): bool
+    public function authorize(): Response
     {
         return $this->canOnTicket('assign');
     }

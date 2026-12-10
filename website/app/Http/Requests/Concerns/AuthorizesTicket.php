@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Concerns;
 
 use App\Models\Ticket;
+use Illuminate\Auth\Access\Response;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Cek hak akses tiket di authorize() FormRequest, yaitu SEBELUM isian divalidasi.
@@ -42,11 +44,18 @@ trait AuthorizesTicket
 
     /**
      * Jalankan TicketPolicy untuk aksi ini terhadap tiket di route.
+     *
+     * Mengembalikan Response (bukan bool) supaya alasan penolakan dari Policy ikut terkirim:
+     * FormRequest memanggil $response->authorize(), yang melempar 403 dengan pesan tersebut.
      */
-    protected function canOnTicket(string $ability): bool
+    protected function canOnTicket(string $ability): Response
     {
         $ticket = $this->ticket();
 
-        return $ticket !== null && ($this->user()?->can($ability, $ticket) ?? false);
+        if ($ticket === null || $this->user() === null) {
+            return Response::deny();
+        }
+
+        return Gate::forUser($this->user())->inspect($ability, $ticket);
     }
 }

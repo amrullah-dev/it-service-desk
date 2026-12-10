@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Employee;
 
 use App\Http\Requests\Concerns\AuthorizesTicket;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -17,7 +18,7 @@ class TicketCommentRequest extends FormRequest
 
     public const MESSAGE_MAX = 2000;
 
-    public function authorize(): bool
+    public function authorize(): Response
     {
         return $this->canOnTicket('comment');
     }

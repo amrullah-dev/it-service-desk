@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Technician;
 
 use App\Http\Requests\Concerns\AuthorizesTicket;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -17,7 +18,7 @@ class ResolveTicketRequest extends FormRequest
 
     public const NOTE_MAX = 5000;
 
-    public function authorize(): bool
+    public function authorize(): Response
     {
         return $this->canOnTicket('resolve');
     }

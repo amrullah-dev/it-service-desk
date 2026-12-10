@@ -5,8 +5,10 @@ namespace App\Http\Requests\Employee;
 use App\Enums\TicketPriority;
 use App\Http\Requests\Concerns\AuthorizesTicket;
 use App\Models\Ticket;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 /**
@@ -23,11 +25,11 @@ class TicketRequest extends FormRequest
     public const ATTACHMENT_MIMES = 'jpg,jpeg,png,pdf';
     public const ATTACHMENT_MAX_KB = 2048;
 
-    public function authorize(): bool
+    public function authorize(): Response
     {
         // Tanpa {ticket} berarti membuat tiket baru; dengan {ticket} berarti mengubah
         return $this->route('ticket') === null
-            ? ($this->user()?->can('create', Ticket::class) ?? false)
+            ? Gate::inspect('create', Ticket::class)
             : $this->canOnTicket('update');
     }
 

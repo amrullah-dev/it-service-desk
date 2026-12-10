@@ -5,6 +5,7 @@ use App\Exceptions\UserManagementException;
 use App\Http\Middleware\EnsureApiUserIsActive;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -41,6 +42,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
+        // Penolakan otorisasi tanpa alasan khusus (pesan bawaan Laravel berbahasa Inggris)
+        // diganti pesan umum berbahasa Indonesia. Policy proyek sudah memberi alasan sendiri;
+        // ini pengaman untuk Gate atau Policy baru yang lupa memberi pesan.
+        $exceptions->map(function (AuthorizationException $e) {
+            return $e->getMessage() === 'This action is unauthorized.'
+                ? new AuthorizationException('Anda tidak memiliki izin untuk melakukan aksi ini.', $e->getCode(), $e)
+                : $e;
+        });
+
         // Semua error di /api/* selalu dibalas JSON ({"message": ..., "errors": ...}),
         // bukan halaman HTML, meskipun klien lupa mengirim header Accept: application/json
         $exceptions->shouldRenderJsonWhen(

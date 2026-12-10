@@ -4,6 +4,7 @@ namespace App\Http\Requests\Api\V1\Technician;
 
 use App\Http\Requests\Concerns\AuthorizesTicket;
 use App\Http\Requests\Technician\TicketCommentRequest;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,7 @@ class HandlingRequest extends FormRequest
     public const ACTION_START = 'start';
     public const ACTION_NOTE = 'note';
 
-    public function authorize(): bool
+    public function authorize(): Response
     {
         // action belum tervalidasi di tahap ini: nilai yang tidak dikenal cukup dicek hak lihat,
         // agar Technician yang ditugaskan tetap menerima pesan validasi yang jelas
