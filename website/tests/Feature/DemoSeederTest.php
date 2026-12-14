@@ -41,6 +41,14 @@ class DemoSeederTest extends TestCase
         foreach (['Hardware', 'Software', 'Network', 'Account & Access'] as $name) {
             Category::query()->firstOrCreate(['name' => $name], ['is_active' => true]);
         }
+
+        // Test berjalan di database dev, yang mungkin sudah berisi data demo dari
+        // `db:seed --class=DemoSeeder`. Tanpa langkah ini seeder melihat penanda dan melewati
+        // proses, sehingga test bergantung pada isi database. Judul penanda lama diganti hanya
+        // di dalam transaksi test (dibatalkan otomatis oleh DatabaseTransactions).
+        Ticket::query()
+            ->where('title', DemoSeeder::MARKER_TITLE)
+            ->update(['title' => DemoSeeder::MARKER_TITLE.' (data demo lama)']);
     }
 
     private function demoTickets()
