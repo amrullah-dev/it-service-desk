@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "itsd": {
+      "type": "http",
+      "url": "http://127.0.0.1:8100/",
+      "headers": {
+        "Authorization": "Bearer <TOKEN>"
+      }
+    },
+    "itsd-tunnel": {
+      "type": "http",
+      "url": "https://<SUBDOMAIN>.trycloudflare.com/",
+      "headers": {
+        "Authorization": "Bearer <TOKEN>"
+      }
+    }
+  }
+}

@@ -16,12 +16,14 @@ final class Config
 {
     /**
      * @param list<string> $allowedHosts
+     * @param list<string> $allowedOrigins origin browser yang boleh mengakses (CORS); kosong = tidak ada
      */
     private function __construct(
         public readonly string $laravelApiUrl,
         public readonly float $laravelApiTimeout,
         public readonly string $publicUrl,
         public readonly array $allowedHosts,
+        public readonly array $allowedOrigins = [],
     ) {
     }
 
@@ -51,9 +53,27 @@ final class Config
         }
 
         $timeout = (float) $get('LARAVEL_API_TIMEOUT', '10');
-        $hosts = array_values(array_filter(array_map('trim', explode(',', $get('MCP_ALLOWED_HOSTS', '127.0.0.1,localhost')))));
+        $hosts = self::csv($get('MCP_ALLOWED_HOSTS', '127.0.0.1,localhost'));
 
-        return new self($apiUrl, $timeout > 0 ? $timeout : 10.0, $publicUrl, $hosts);
+        // Whitelist origin untuk client MCP berbasis browser. Kosong (bawaan) = CORS nonaktif.
+        // Wildcard "*" sengaja ditolak: origin harus disebut satu per satu.
+        $origins = self::csv($get('MCP_ALLOWED_ORIGINS'));
+        foreach ($origins as $origin) {
+            $parts = parse_url($origin);
+            if ($origin === '*' || ! isset($parts['scheme'], $parts['host']) || ! in_array($parts['scheme'], ['http', 'https'], true) || isset($parts['path'])) {
+                throw new InvalidArgumentException("MCP_ALLOWED_ORIGINS berisi origin tidak valid: \"{$origin}\". Contoh yang benar: https://client.contoh.com");
+            }
+        }
+
+        return new self($apiUrl, $timeout > 0 ? $timeout : 10.0, $publicUrl, $hosts, $origins);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function csv(string $value): array
+    {
+        return array_values(array_filter(array_map('trim', explode(',', $value))));
     }
 
     /**

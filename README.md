@@ -124,7 +124,40 @@ php -S 127.0.0.1:8100 -t public public/index.php
 - Request tanpa token, dengan token salah atau kedaluwarsa, atau milik akun nonaktif dibalas `401`.
 - Setiap request dicatat di `mcp-server/storage/logs/mcp.log` (method, path, status, dan ada/tidaknya token; isi token tidak pernah dicatat).
 - Session MCP hanya bisa dipakai oleh pengguna yang membukanya.
-- Token berlaku 24 jam; setelah itu login ulang dan perbarui header di MCP client.
+- Token berlaku 24 jam; setelah itu buat token baru dan perbarui header di MCP client.
+
+### Menghubungkan Claude Code (token lewat Artisan)
+
+Dari folder `website`, buat token baru untuk salah satu role. Perintah ini hanya bisa dijalankan saat `APP_ENV=local`:
+
+```powershell
+php artisan mcp:token            # employee (akun employee1)
+php artisan mcp:token technician # akun technician1
+php artisan mcp:token manager    # akun Manager dari SEED_MANAGER_EMAIL
+```
+
+Command mencabut token `mcp-cli` lama milik akun itu (kecuali diberi `--keep`), lalu mencetak:
+
+- perintah `claude mcp remove itsd` dan `claude mcp add --transport http itsd ... --header "Authorization: Bearer <token>"`, untuk dijalankan dari folder proyek;
+- blok JSON format `mcpServers` untuk client MCP lain.
+
+Opsi lain:
+
+- `--email=...` memakai akun tertentu; role-nya diambil dari database.
+- `--url=...` mengganti URL MCP Server, misalnya URL tunnel.
+- `--name=...` mengganti nama server di Claude Code.
+
+Contoh konfigurasi tanpa token ada di [`mcp-client-config.example.json`](mcp-client-config.example.json): satu entri lokal dan satu template URL tunnel. Salin menjadi `mcp-client-config.json` atau `.mcp.json`, lalu ganti `<TOKEN>`. Kedua nama file itu sudah di-gitignore. Token tidak boleh di-commit.
+
+### Client MCP berbasis browser (CORS)
+
+Secara bawaan MCP Server menolak request lintas origin dari browser. Untuk client MCP yang berjalan di browser, isi daftar origin yang diizinkan di `mcp-server/.env` (dipisahkan koma, lengkap dengan skema dan port):
+
+```dotenv
+MCP_ALLOWED_ORIGINS=http://localhost:6274,https://client.contoh.com
+```
+
+Origin yang terdaftar mendapat header CORS yang sesuai; header yang boleh dikirim termasuk `Authorization`, `Content-Type`, dan `Mcp-Session-Id`, dan `Mcp-Session-Id` dibuka agar bisa dibaca client. Origin lain tetap ditolak `403`. Token Bearer tetap wajib di setiap request.
 
 ### Mencoba dengan MCP Inspector
 

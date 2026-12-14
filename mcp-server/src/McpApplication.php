@@ -78,10 +78,15 @@ final class McpApplication
         return [
             // Paling depan: catat setiap request dan statusnya (tanpa isi token), termasuk yang ditolak
             new AccessLogMiddleware($this->logger),
-            // Tanpa allowedOrigins: request lintas origin dari browser ditolak
-            new CorsMiddleware(),
-            // Host yang diizinkan dari MCP_ALLOWED_HOSTS
-            new DnsRebindingProtectionMiddleware(allowedHosts: $this->config->allowedHosts),
+            // CORS hanya untuk origin di MCP_ALLOWED_ORIGINS (bawaan kosong = semua lintas origin ditolak).
+            // Header yang boleh dikirim browser memakai bawaan SDK: Authorization, Content-Type,
+            // Mcp-Session-Id, MCP-Protocol-Version, Accept, dll.; Mcp-Session-Id dibuka agar bisa dibaca.
+            new CorsMiddleware(allowedOrigins: $this->config->allowedOrigins),
+            // Host dari MCP_ALLOWED_HOSTS; Origin lintas situs hanya diterima bila ada di MCP_ALLOWED_ORIGINS
+            new DnsRebindingProtectionMiddleware(
+                allowedHosts: $this->config->allowedHosts,
+                allowedOrigins: $this->config->allowedOrigins,
+            ),
             // Semua request MCP wajib Bearer token yang lolos GET /auth/me di Laravel (tanpa OAuth)
             new BearerTokenMiddleware($this->validator),
         ];

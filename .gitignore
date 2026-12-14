@@ -4,6 +4,10 @@
 # Hasil generate knowledge graph (bisa dibuat ulang dengan graphify)
 /graphify-out/
 
+# Konfigurasi client MCP yang berisi token asli (contohnya: mcp-client-config.example.json)
+/mcp-client-config.json
+/.mcp.json
+
 # Konfigurasi lokal editor/OS
 .DS_Store
 Thumbs.db
