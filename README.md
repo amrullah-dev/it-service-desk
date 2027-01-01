@@ -1,6 +1,18 @@
 # IT Service Desk
 
-Aplikasi internal untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan MCP Server terpisah yang memakai REST API tersebut (sembilan MCP tools).
+Aplikasi web untuk mencatat, menangani, memantau, dan melaporkan permintaan bantuan IT dalam satu alur kerja yang terdokumentasi. Terdiri dari website Laravel dengan REST API, dan MCP Server terpisah yang memakai REST API tersebut (sembilan MCP tools).
+
+## Tampilan
+
+| Dashboard Manager | Monitoring tiket |
+| --- | --- |
+| ![Dashboard Manager](docs/screenshots/dashboard-manager.png) | ![Monitoring tiket](docs/screenshots/tickets.png) |
+
+| Laporan | Detail tiket Technician |
+| --- | --- |
+| ![Laporan](docs/screenshots/reports.png) | ![Detail tiket](docs/screenshots/ticket-detail.png) |
+
+Data pada gambar berasal dari `DemoSeeder`.
 
 ## Fitur
 
